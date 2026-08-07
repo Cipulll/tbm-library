@@ -28,7 +28,7 @@
                 <td style="border: none; padding: 0px; text-align: left; background: transparent; padding-left: 10px;">
                     <h2 style="margin: 0; font-size: 16px; color: #0c4a26; text-transform: uppercase;">YAYASAN MADANIA UNIVERSAL NUSANTARA (MUN)</h2>
                     <h3 style="margin: 3px 0 0 0; font-size: 14px; color: #333; text-transform: uppercase;">TAMAN BACA MASYARAKAT (TBM) BALE AKSARA</h3>
-                    <p style="margin: 3px 0 0 0; font-size: 9px; color: #666; font-style: italic;">Jl. Bale Aksara No. 12, Bandung, Jawa Barat | Telp: 0812-3456-7890 | Email: info@baleaksara.org</p>
+                    <p style="margin: 3px 0 0 0; font-size: 9px; color: #666; font-style: italic;">Dusun Sukasirna RT/RW 005/003 Desa Bungur Raya, Kec. Langkaplancar, Kab. Pangandaran | Telp: 082295291118 | Email: tbm.baleaksara@gmail.com</p>
                 </td>
             </tr>
         </table>

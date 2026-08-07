@@ -96,7 +96,7 @@
     <!-- Letterhead (Kop Surat) -->
     <div class="kop-surat">
         <h2>Taman Baca Masyarakat Bale Aksara</h2>
-        <p>Jl. Bale Aksara No. 12, Bandung | Telepon: 0812-3456-7890 | Email: info@baleaksara.org</p>
+        <p>Dusun Sukasirna RT/RW 005/003 Desa Bungur Raya, Kec. Langkaplancar, Kab. Pangandaran | Telepon: 082295291118 | Email: tbm.baleaksara@gmail.com</p>
     </div>
 
     <!-- Report Header Title -->

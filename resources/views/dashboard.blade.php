@@ -86,7 +86,7 @@
                         </span>
                         <div>
                             <span class="d-block text-white text-opacity-70 mb-1" style="font-size:.72rem;">ALAMAT</span>
-                            <strong>Jl. Bale Aksara No. 12, Bandung, Jawa Barat 40111</strong>
+                            <strong>Dusun Sukasirna RT/RW 005/003 Desa Bungur Raya Kecamatan Langkaplancar Kabupaten Pangandaran.</strong>
                         </div>
                     </div>
                     <div class="d-flex align-items-start gap-3 border-bottom border-white border-opacity-15 pb-3">
@@ -95,9 +95,9 @@
                         </span>
                         <div>
                             <span class="d-block text-white text-opacity-70 mb-1" style="font-size:.72rem;">JAM BUKA</span>
-                            <strong>Senin – Sabtu</strong>
-                            <span class="d-block text-white text-opacity-85">09.00 – 17.00 WIB</span>
-                            <span class="d-block text-white text-opacity-50" style="font-size:.7rem;">(Minggu & Hari Libur Nasional: Tutup)</span>
+                            <strong>Senin – Jumat:</strong> <span class="d-block text-white text-opacity-85">08.00 – 16.00 WIB</span>
+                            <strong>Sabtu:</strong> <span class="d-block text-white text-opacity-85">09.00 – 14.00 WIB</span>
+                            <span class="d-block text-white text-opacity-50 mt-1" style="font-size:.7rem;">(Minggu & Hari Libur Nasional: Tutup)</span>
                         </div>
                     </div>
                     <div class="d-flex align-items-start gap-3 border-bottom border-white border-opacity-15 pb-3">
@@ -106,8 +106,7 @@
                         </span>
                         <div>
                             <span class="d-block text-white text-opacity-70 mb-1" style="font-size:.72rem;">KONTAK</span>
-                            <strong>(022) 1234-5678</strong>
-                            <span class="d-block text-white text-opacity-85">0812-3456-7890</span>
+                            <strong>082295291118</strong>
                         </div>
                     </div>
                     <div class="d-flex align-items-start gap-3">
@@ -116,7 +115,7 @@
                         </span>
                         <div>
                             <span class="d-block text-white text-opacity-70 mb-1" style="font-size:.72rem;">EMAIL</span>
-                            <strong>info@baleaksara.org</strong>
+                            <strong>tbm.baleaksara@gmail.com</strong>
                         </div>
                     </div>
                 </div>

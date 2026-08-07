@@ -735,19 +735,19 @@
                 <div class="app-footer__head">Informasi TBM</div>
                 <div class="app-footer__info">
                     <i class="fa-solid fa-location-dot"></i>
-                    <span>Jl. Bale Aksara No. 12, Bandung<br>Jawa Barat 40111</span>
+                    <span>Dusun Sukasirna RT/RW 005/003 Desa Bungur Raya, Kec. Langkaplancar, Kab. Pangandaran</span>
                 </div>
                 <div class="app-footer__info">
                     <i class="fa-solid fa-clock"></i>
-                    <span>Senin – Sabtu &nbsp;09.00 – 17.00 WIB</span>
+                    <span>Senin – Jumat: 08.00 – 16.00 WIB<br>Sabtu: 09.00 – 14.00 WIB</span>
                 </div>
                 <div class="app-footer__info">
                     <i class="fa-solid fa-phone"></i>
-                    <span>0812-3456-7890</span>
+                    <span>082295291118</span>
                 </div>
                 <div class="app-footer__info">
                     <i class="fa-solid fa-envelope"></i>
-                    <span>info@baleaksara.org</span>
+                    <span>tbm.baleaksara@gmail.com</span>
                 </div>
             </div>
         </div>
