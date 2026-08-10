@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Setting;
 use App\Models\ActivityLog;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
@@ -30,7 +30,7 @@ class SettingController extends Controller
         Setting::setVal('denda_aktif', $request->denda_aktif);
         Setting::setVal('denda_nominal', $request->denda_nominal);
 
-        ActivityLog::log('Ubah Pengaturan', "Mengubah pengaturan denda. Status Aktif: {$request->denda_aktif}, Nominal: Rp " . number_format($request->denda_nominal, 0, ',', '.'));
+        ActivityLog::log('Ubah Pengaturan', "Mengubah pengaturan denda. Status Aktif: {$request->denda_aktif}, Nominal: Rp ".number_format($request->denda_nominal, 0, ',', '.'));
 
         return redirect()->route('settings.index')->with('success', 'Pengaturan berhasil diperbarui.');
     }

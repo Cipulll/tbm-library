@@ -48,7 +48,7 @@ class Book extends Model
         $available = $this->copies()->where('status', 'Tersedia')->count();
         $this->update([
             'jumlah_eksemplar' => $total,
-            'stok_tersedia' => $available
+            'stok_tersedia' => $available,
         ]);
     }
 }

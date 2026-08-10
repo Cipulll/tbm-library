@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Role;
 use App\Models\ActivityLog;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -15,6 +15,7 @@ class UserController extends Controller
     {
         $users = User::with('role')->latest()->get();
         $roles = Role::all();
+
         return view('users.index', compact('users', 'roles'));
     }
 
@@ -90,7 +91,9 @@ class UserController extends Controller
         $user = User::findOrFail($id);
 
         // Prevents deleting admin accounts or yourself
-        if ($user->isAdmin() && User::whereHas('role', function($q){ $q->where('slug', 'admin'); })->count() <= 1) {
+        if ($user->isAdmin() && User::whereHas('role', function ($q) {
+            $q->where('slug', 'admin');
+        })->count() <= 1) {
             return redirect()->route('users.index')->with('error', 'Tidak dapat menghapus admin utama satu-satunya.');
         }
 

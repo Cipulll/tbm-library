@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Genre;
 use App\Models\ActivityLog;
+use App\Models\Genre;
 use Illuminate\Http\Request;
 
 class GenreController extends Controller
@@ -11,6 +11,7 @@ class GenreController extends Controller
     public function index()
     {
         $genres = Genre::latest()->get();
+
         return view('genres.index', compact('genres'));
     }
 
@@ -56,7 +57,7 @@ class GenreController extends Controller
     {
         $genre = Genre::findOrFail($id);
         $nama = $genre->nama_genre;
-        
+
         $genre->delete();
 
         ActivityLog::log('Hapus Genre', "Menghapus genre: {$nama}");

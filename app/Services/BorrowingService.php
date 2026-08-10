@@ -2,21 +2,18 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
+use App\Models\BookCopy;
 use App\Models\Borrowing;
 use App\Models\BorrowingDetail;
-use App\Models\BookCopy;
 use App\Models\Member;
-use App\Models\ActivityLog;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class BorrowingService
 {
     /**
      * Store a new borrowing transaction.
-     *
-     * @param array $data
-     * @return Borrowing
      */
     public function createBorrowing(array $data): Borrowing
     {

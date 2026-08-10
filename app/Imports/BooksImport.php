@@ -6,6 +6,7 @@ use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Genre;
 use App\Models\Rack;
+use App\Services\BarcodeQrService;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
@@ -43,8 +44,8 @@ class BooksImport implements ToModel, WithHeadingRow
         $kodeBuku = $row['kode_buku'] ?? null;
         if (empty($kodeBuku)) {
             $latestBook = Book::withTrashed()->orderBy('id', 'desc')->first();
-            $nextNum = $latestBook ? ((int)substr($latestBook->kode_buku, 8)) + 1 : 1;
-            $kodeBuku = 'BK-' . date('Y') . '-' . str_pad($nextNum, 6, '0', STR_PAD_LEFT);
+            $nextNum = $latestBook ? ((int) substr($latestBook->kode_buku, 8)) + 1 : 1;
+            $kodeBuku = 'BK-'.date('Y').'-'.str_pad($nextNum, 6, '0', STR_PAD_LEFT);
         }
 
         // Check if book with same ISBN or same Kode Buku already exists
@@ -52,7 +53,7 @@ class BooksImport implements ToModel, WithHeadingRow
             return null;
         }
 
-        $qty = (int)($row['jumlah_eksemplar'] ?? 1);
+        $qty = (int) ($row['jumlah_eksemplar'] ?? 1);
 
         $book = Book::create([
             'kode_buku' => $kodeBuku,
@@ -60,11 +61,11 @@ class BooksImport implements ToModel, WithHeadingRow
             'judul' => $row['judul'],
             'penulis' => $row['penulis'] ?? 'Penulis Anonim',
             'penerbit' => $row['penerbit'] ?? 'Penerbit Umum',
-            'tahun_terbit' => (int)($row['tahun_terbit'] ?? date('Y')),
+            'tahun_terbit' => (int) ($row['tahun_terbit'] ?? date('Y')),
             'genre_id' => $genre->id,
             'rack_id' => $rack->id,
             'bahasa' => $row['bahasa'] ?? 'Indonesia',
-            'jumlah_halaman' => (int)($row['jumlah_halaman'] ?? 100),
+            'jumlah_halaman' => (int) ($row['jumlah_halaman'] ?? 100),
             'jumlah_eksemplar' => $qty,
             'stok_tersedia' => $qty,
             'cover_buku' => null,
@@ -73,15 +74,15 @@ class BooksImport implements ToModel, WithHeadingRow
 
         // Generate copies
         $latestCopy = BookCopy::withTrashed()->orderBy('id', 'desc')->first();
-        $nextCopyNum = $latestCopy ? ((int)substr($latestCopy->nomor_inventaris, 9)) + 1 : 1;
+        $nextCopyNum = $latestCopy ? ((int) substr($latestCopy->nomor_inventaris, 9)) + 1 : 1;
 
         for ($c = 1; $c <= $qty; $c++) {
             $copyNoStr = str_pad($c, 2, '0', STR_PAD_LEFT);
-            $kodeCopy = $kodeBuku . '-' . $copyNoStr;
-            
+            $kodeCopy = $kodeBuku.'-'.$copyNoStr;
+
             $invNo = $row['nomor_inventaris'] ?? null;
             if (empty($invNo)) {
-                $invNo = 'INV-' . date('Y') . '-' . str_pad($nextCopyNum + $c - 1, 6, '0', STR_PAD_LEFT);
+                $invNo = 'INV-'.date('Y').'-'.str_pad($nextCopyNum + $c - 1, 6, '0', STR_PAD_LEFT);
             }
 
             $copy = BookCopy::create([
@@ -93,11 +94,12 @@ class BooksImport implements ToModel, WithHeadingRow
                 'kondisi' => 'Sangat Baik',
             ]);
 
-            $paths = \App\Services\BarcodeQrService::generateForCopy($copy);
+            $paths = BarcodeQrService::generateForCopy($copy);
             $copy->update($paths);
         }
 
         $this->importedCount++;
+
         return $book;
     }
 

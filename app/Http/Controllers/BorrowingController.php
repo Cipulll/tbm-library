@@ -2,17 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Borrowing;
-use App\Models\BorrowingDetail;
-use App\Models\Member;
-use App\Models\BookCopy;
-use App\Models\Book;
-use App\Models\ActivityLog;
-use App\Models\User;
-use Illuminate\Http\Request;
 use App\Http\Requests\StoreBorrowingRequest;
+use App\Models\Book;
+use App\Models\BookCopy;
+use App\Models\Borrowing;
+use App\Models\Member;
+use App\Models\User;
 use App\Services\BorrowingService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class BorrowingController extends Controller
 {
@@ -31,13 +29,13 @@ class BorrowingController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->whereHas('member', function ($mq) use ($search) {
                     $mq->where('nama', 'like', "%{$search}%")
-                       ->orWhere('nomor_anggota', 'like', "%{$search}%");
+                        ->orWhere('nomor_anggota', 'like', "%{$search}%");
                 })->orWhereHas('details.bookCopy.book', function ($bq) use ($search) {
                     $bq->where('judul', 'like', "%{$search}%")
-                       ->orWhere('isbn', 'like', "%{$search}%");
+                        ->orWhere('isbn', 'like', "%{$search}%");
                 })->orWhereHas('details.bookCopy', function ($cq) use ($search) {
                     $cq->where('kode_buku_copy', 'like', "%{$search}%")
-                       ->orWhere('nomor_inventaris', 'like', "%{$search}%");
+                        ->orWhere('nomor_inventaris', 'like', "%{$search}%");
                 });
             });
         }
@@ -99,7 +97,7 @@ class BorrowingController extends Controller
 
         return response()->json([
             'success' => true,
-            'copies' => $copies
+            'copies' => $copies,
         ]);
     }
 
@@ -107,6 +105,7 @@ class BorrowingController extends Controller
     {
         try {
             $borrowingService->createBorrowing($request->validated());
+
             return redirect()->route('borrowings.index')->with('success', 'Transaksi peminjaman berhasil dicatat.');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage())->withInput();
@@ -120,19 +119,20 @@ class BorrowingController extends Controller
     {
         $code = $request->input('code');
 
-        if (!$code) {
+        if (! $code) {
             return response()->json(['success' => false, 'message' => 'Kode scan kosong.'], 400);
         }
 
         // 1. Check if the code matches a Member number
         if (str_starts_with($code, 'MBR-') || Member::where('nomor_anggota', $code)->exists()) {
             $member = Member::where('nomor_anggota', $code)->first();
-            if (!$member) {
+            if (! $member) {
                 return response()->json(['success' => false, 'message' => 'Anggota tidak ditemukan.'], 404);
             }
             if ($member->status !== 'Aktif') {
                 return response()->json(['success' => false, 'message' => "Anggota {$member->nama} nonaktif tidak dapat meminjam."], 422);
             }
+
             return response()->json([
                 'success' => true,
                 'type' => 'member',
@@ -141,7 +141,7 @@ class BorrowingController extends Controller
                     'nama' => $member->nama,
                     'nomor_anggota' => $member->nomor_anggota,
                     'kelas' => $member->kelas,
-                ]
+                ],
             ]);
         }
 
@@ -152,15 +152,15 @@ class BorrowingController extends Controller
             ->first();
 
         // 3. If copy not found, check if it's a Book code (kode_buku) - automatically take the first available copy!
-        if (!$copy) {
+        if (! $copy) {
             $book = Book::where('kode_buku', $code)->first();
             if ($book) {
                 $copy = BookCopy::with('book')
                     ->where('book_id', $book->id)
                     ->where('status', 'Tersedia')
                     ->first();
-                
-                if (!$copy) {
+
+                if (! $copy) {
                     $anyCopy = BookCopy::where('book_id', $book->id)->exists();
                     if ($anyCopy) {
                         return response()->json(['success' => false, 'message' => "Seluruh eksemplar dari buku '{$book->judul}' sedang tidak tersedia."], 422);
@@ -171,7 +171,7 @@ class BorrowingController extends Controller
             }
         }
 
-        if (!$copy) {
+        if (! $copy) {
             return response()->json(['success' => false, 'message' => 'Buku atau anggota tidak ditemukan.'], 404);
         }
 
@@ -186,7 +186,7 @@ class BorrowingController extends Controller
                     'nomor_inventaris' => $copy->nomor_inventaris,
                     'judul' => $copy->book->judul,
                     'penulis' => $copy->book->penulis,
-                ]
+                ],
             ]);
         }
 

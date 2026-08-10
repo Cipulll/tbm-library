@@ -2,26 +2,28 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\GenericExport;
 use App\Models\Book;
 use App\Models\BookCopy;
-use App\Models\Member;
+use App\Models\BookReturn;
 use App\Models\Borrowing;
 use App\Models\BorrowingDetail;
-use App\Models\BookReturn;
-use App\Exports\GenericExport;
-use Illuminate\Http\Request;
+use App\Models\Genre;
+use App\Models\Member;
+use App\Models\Rack;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
     public function index()
     {
         $members = Member::orderBy('nama')->get();
-        $genres = \App\Models\Genre::orderBy('nama_genre')->get();
-        $racks = \App\Models\Rack::orderBy('nama_rak')->get();
+        $genres = Genre::orderBy('nama_genre')->get();
+        $racks = Rack::orderBy('nama_rak')->get();
+
         return view('reports.index', compact('members', 'genres', 'racks'));
     }
 
@@ -58,24 +60,25 @@ class ReportController extends Controller
         ];
 
         $viewName = "reports.exports.{$type}";
-        $filename = str_replace(' ', '_', strtolower($title)) . '_' . date('Ymd_His');
+        $filename = str_replace(' ', '_', strtolower($title)).'_'.date('Ymd_His');
 
         if ($format === 'pdf') {
             $pdf = Pdf::loadView($viewName, $data)->setPaper('a4', $orientation);
+
             return $pdf->download("{$filename}.pdf");
         } else {
             return Excel::download(new GenericExport($viewName, $data), "{$filename}.xlsx");
         }
     }
 
-    private function getReportData($type, $startDate = null, $endDate = null, Request $request = null)
+    private function getReportData($type, $startDate = null, $endDate = null, ?Request $request = null)
     {
         $title = '';
         $items = [];
         $orientation = 'portrait'; // default PDF page layout
 
         $today = Carbon::today()->format('Y-m-d');
-        
+
         $genreId = $request ? $request->genre_id : null;
         $rackId = $request ? $request->rack_id : null;
         $status = $request ? $request->status : null;
@@ -85,8 +88,12 @@ class ReportController extends Controller
             case 'books':
                 $title = 'Laporan Data Buku';
                 $query = Book::with(['genre', 'rack']);
-                if ($genreId) $query->where('genre_id', $genreId);
-                if ($rackId) $query->where('rack_id', $rackId);
+                if ($genreId) {
+                    $query->where('genre_id', $genreId);
+                }
+                if ($rackId) {
+                    $query->where('rack_id', $rackId);
+                }
                 if ($status) {
                     $query->whereHas('copies', function ($q) use ($status) {
                         $q->where('status', $status);
@@ -170,7 +177,9 @@ class ReportController extends Controller
             case 'members':
                 $title = 'Laporan Data Anggota';
                 $query = Member::query();
-                if ($status) $query->where('status', $status);
+                if ($status) {
+                    $query->where('status', $status);
+                }
                 $items = $query->latest()->get();
                 $orientation = 'landscape';
                 break;
@@ -289,32 +298,32 @@ class ReportController extends Controller
                 $year = date('Y');
                 $months = [
                     1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni',
-                    7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                    7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
                 ];
 
                 $borrowStats = Borrowing::whereYear('tanggal_pinjam', $year)
                     ->get()
-                    ->groupBy(function($val) {
-                        return (int)\Carbon\Carbon::parse($val->tanggal_pinjam)->format('n');
+                    ->groupBy(function ($val) {
+                        return (int) Carbon::parse($val->tanggal_pinjam)->format('n');
                     })
-                    ->map(function($group) {
+                    ->map(function ($group) {
                         return $group->count();
                     })
                     ->toArray();
 
                 $returnStats = BookReturn::whereYear('tanggal_kembali', $year)
                     ->get()
-                    ->groupBy(function($val) {
-                        return (int)\Carbon\Carbon::parse($val->tanggal_kembali)->format('n');
+                    ->groupBy(function ($val) {
+                        return (int) Carbon::parse($val->tanggal_kembali)->format('n');
                     })
-                    ->map(function($group) {
+                    ->map(function ($group) {
                         return $group->count();
                     })
                     ->toArray();
 
                 $items = [];
                 foreach ($months as $num => $name) {
-                    $items[] = (object)[
+                    $items[] = (object) [
                         'bulan' => $name,
                         'total_pinjam' => $borrowStats[$num] ?? 0,
                         'total_kembali' => $returnStats[$num] ?? 0,
@@ -326,7 +335,7 @@ class ReportController extends Controller
         return [
             'title' => $title,
             'items' => $items,
-            'orientation' => $orientation
+            'orientation' => $orientation,
         ];
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Rack;
 use App\Models\ActivityLog;
+use App\Models\Rack;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -12,6 +12,7 @@ class RackController extends Controller
     public function index()
     {
         $racks = Rack::latest()->get();
+
         return view('racks.index', compact('racks'));
     }
 

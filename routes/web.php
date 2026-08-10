@@ -1,20 +1,20 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\BookController;
-use App\Http\Controllers\MemberController;
-use App\Http\Controllers\GenreController;
-use App\Http\Controllers\RackController;
-use App\Http\Controllers\BorrowingController;
-use App\Http\Controllers\ReturnController;
-use App\Http\Controllers\ReportController;
-use App\Http\Controllers\ImportExportController;
-use App\Http\Controllers\SettingController;
-use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\BookController;
+use App\Http\Controllers\BorrowingController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GenreController;
+use App\Http\Controllers\ImportExportController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\RackController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReturnController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 // Guest redirect to login
 Route::get('/', function () {
@@ -28,7 +28,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Guarded Routes (Admin & Petugas)
 Route::middleware(['auth.petugas'])->group(function () {
-    
+
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -41,7 +41,6 @@ Route::middleware(['auth.petugas'])->group(function () {
     Route::get('/books/copies/{id}/print-barcode', [BookController::class, 'printBarcode'])->name('books.copy.print-barcode');
     Route::get('/books/print/barcode-menu', [BookController::class, 'printBarcodeMenu'])->name('books.print-barcode-menu');
     Route::post('/books/print/barcode-action', [BookController::class, 'printBarcodeAction'])->name('books.print-barcode-action');
-
 
     // Master Anggota
     Route::resource('members', MemberController::class);
@@ -76,7 +75,7 @@ Route::middleware(['auth.petugas'])->group(function () {
 
     // Admin Only Routes
     Route::middleware(['role:admin'])->group(function () {
-        
+
         // Kelola Petugas
         Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);
 

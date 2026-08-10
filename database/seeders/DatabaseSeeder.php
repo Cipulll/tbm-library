@@ -2,17 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\Role;
-use App\Models\User;
-use App\Models\Genre;
-use App\Models\Rack;
-use App\Models\Member;
 use App\Models\Book;
 use App\Models\BookCopy;
+use App\Models\Genre;
+use App\Models\Member;
+use App\Models\Rack;
+use App\Models\Role;
 use App\Models\Setting;
+use App\Models\User;
+use App\Services\BarcodeQrService;
+use Faker\Factory as Faker;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Faker\Factory as Faker;
 
 class DatabaseSeeder extends Seeder
 {
@@ -30,12 +31,12 @@ class DatabaseSeeder extends Seeder
         // 2. Seed Roles
         $adminRole = Role::create([
             'nama' => 'Administrator',
-            'slug' => 'admin'
+            'slug' => 'admin',
         ]);
 
         $petugasRole = Role::create([
             'nama' => 'Petugas Perpustakaan',
-            'slug' => 'petugas'
+            'slug' => 'petugas',
         ]);
 
         // 3. Seed Users
@@ -76,10 +77,10 @@ class DatabaseSeeder extends Seeder
         $racks = [];
         for ($i = 1; $i <= 10; $i++) {
             $racks[] = Rack::create([
-                'kode_rak' => 'RAK-' . str_pad($i, 3, '0', STR_PAD_LEFT),
-                'nama_rak' => 'Rak Utama ' . $i,
-                'lokasi' => 'Lantai ' . ($i <= 5 ? '1' : '2') . ' - Baris ' . $i,
-                'keterangan' => 'Kategori Buku Rak ' . $i
+                'kode_rak' => 'RAK-'.str_pad($i, 3, '0', STR_PAD_LEFT),
+                'nama_rak' => 'Rak Utama '.$i,
+                'lokasi' => 'Lantai '.($i <= 5 ? '1' : '2').' - Baris '.$i,
+                'keterangan' => 'Kategori Buku Rak '.$i,
             ]);
         }
 
@@ -88,15 +89,15 @@ class DatabaseSeeder extends Seeder
         for ($i = 1; $i <= 55; $i++) {
             $gender = $faker->randomElement($genders);
             $firstName = ($gender == 'Laki-laki') ? $faker->firstNameMale : $faker->firstNameFemale;
-            $nama = $firstName . ' ' . $faker->lastName;
-            $memberNo = 'MBR-2026-' . str_pad($i, 6, '0', STR_PAD_LEFT);
+            $nama = $firstName.' '.$faker->lastName;
+            $memberNo = 'MBR-2026-'.str_pad($i, 6, '0', STR_PAD_LEFT);
 
             Member::create([
                 'nomor_anggota' => $memberNo,
                 'nama' => $nama,
                 'jenis_kelamin' => $gender,
                 'kelas' => $faker->randomElement(['X IPA 1', 'X IPS 2', 'XI IPA 3', 'XI IPS 1', 'XII IPA 2', 'XII IPS 4']),
-                'nomor_hp' => '08' . $faker->numerify('##########'),
+                'nomor_hp' => '08'.$faker->numerify('##########'),
                 'alamat' => $faker->address,
                 'foto' => null,
                 'status' => 'Aktif',
@@ -114,7 +115,7 @@ class DatabaseSeeder extends Seeder
             'Kamis Mistis', 'Misteri Rumah Tua', 'Petualangan Detektif Cilik', 'Logika Matematika', 'Algoritma Pemrograman', 'Rekayasa Perangkat Lunak', 'Pengembangan Mobile App', 'Basis Data MySQL', 'Belajar Vue.js', 'Panduan CSS Modern',
             'Kreatif dengan Canva', 'Fotografi Pemula', 'Desain Grafis Profesional', 'Arsitektur Tropis', 'Kisah Hidup Soekarno', 'Bung Hatta Menjawab', 'Catatan Pinggir Goenawan Mohamad', 'Pujangga Baru', 'Sastra Klasik Indonesia', 'Bahasa Indonesia Efektif',
             'Kamus Lengkap Inggris-Indonesia', 'Filsafat Yunani Kuno', 'Astronomi Populer', 'Statistika Terapan', 'Metode Penelitian Kualitatif', 'Kewirausahaan Mandiri', 'Bisnis Digital', 'Internet of Things Dasar', 'Kecerdasan Buatan Pemula', 'Cybersecurity Praktis',
-            'Cloud Computing Indonesia', 'Teori Musik Dasar', 'Panduan Menulis Kreatif', 'Public Speaking Efektif', 'Negosiasi Bisnis', 'Manajemen Konflik', 'Kepemimpinan Visioner', 'Psikologi Remaja', 'Gaya Hidup Sehat', 'Kuliner Nusantara'
+            'Cloud Computing Indonesia', 'Teori Musik Dasar', 'Panduan Menulis Kreatif', 'Public Speaking Efektif', 'Negosiasi Bisnis', 'Manajemen Konflik', 'Kepemimpinan Visioner', 'Psikologi Remaja', 'Gaya Hidup Sehat', 'Kuliner Nusantara',
         ];
 
         $authors = ['Andrea Hirata', 'Pramoedya Ananta Toer', 'Ratih Kumala', 'Leila S. Chudori', 'Tere Liye', 'Dee Lestari', 'Ika Natassa', 'Raditya Dika', 'Jostein Gaarder', 'Yuval Noah Harari', 'James Clear', 'Henry Manampiring', 'Prof. Dr. Ir. Hariadi', 'Dr. Budi Raharjo', 'Eko Kurniawan Khannedy'];
@@ -125,8 +126,8 @@ class DatabaseSeeder extends Seeder
 
         for ($i = 0; $i < 100; $i++) {
             $judul = isset($bookTitles[$i]) ? $bookTitles[$i] : $faker->sentence(3);
-            $kodeBuku = 'BK-2026-' . str_pad($i + 1, 6, '0', STR_PAD_LEFT);
-            $isbn = '978-' . $faker->numerify('#-###-#####-#');
+            $kodeBuku = 'BK-2026-'.str_pad($i + 1, 6, '0', STR_PAD_LEFT);
+            $isbn = '978-'.$faker->numerify('#-###-#####-#');
 
             // Random copies between 1 and 4
             $numCopies = $faker->numberBetween(1, 4);
@@ -149,9 +150,9 @@ class DatabaseSeeder extends Seeder
             // Create book copies
             for ($c = 1; $c <= $numCopies; $c++) {
                 $copyNoStr = str_pad($c, 2, '0', STR_PAD_LEFT);
-                $kodeCopy = $kodeBuku . '-' . $copyNoStr;
-                $invNo = 'INV-2026-' . str_pad($globalCopyCount, 6, '0', STR_PAD_LEFT);
-                
+                $kodeCopy = $kodeBuku.'-'.$copyNoStr;
+                $invNo = 'INV-2026-'.str_pad($globalCopyCount, 6, '0', STR_PAD_LEFT);
+
                 $copy = BookCopy::create([
                     'book_id' => $book->id,
                     'nomor_eksemplar' => $copyNoStr,
@@ -160,7 +161,7 @@ class DatabaseSeeder extends Seeder
                     'status' => 'Tersedia',
                 ]);
 
-                $paths = \App\Services\BarcodeQrService::generateForCopy($copy);
+                $paths = BarcodeQrService::generateForCopy($copy);
                 $copy->update($paths);
 
                 $globalCopyCount++;

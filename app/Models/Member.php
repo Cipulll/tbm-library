@@ -48,5 +48,4 @@ class Member extends Model
             })
             ->count();
     }
-
 }

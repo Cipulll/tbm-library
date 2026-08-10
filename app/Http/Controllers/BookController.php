@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Book;
 use App\Models\BookCopy;
+use App\Models\BookReturn;
+use App\Models\BorrowingDetail;
 use App\Models\Genre;
 use App\Models\Rack;
-use App\Models\ActivityLog;
-use App\Models\BorrowingDetail;
-use App\Models\BookReturn;
+use App\Services\BarcodeQrService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class BookController extends Controller
 {
@@ -25,20 +26,20 @@ class BookController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('judul', 'like', "%{$search}%")
-                  ->orWhere('penulis', 'like', "%{$search}%")
-                  ->orWhere('isbn', 'like', "%{$search}%")
-                  ->orWhere('kode_buku', 'like', "%{$search}%")
-                  ->orWhereHas('genre', function ($q) use ($search) {
-                      $q->where('nama_genre', 'like', "%{$search}%");
-                  })
-                  ->orWhereHas('rack', function ($q) use ($search) {
-                      $q->where('nama_rak', 'like', "%{$search}%")
-                        ->orWhere('lokasi', 'like', "%{$search}%");
-                  })
-                  ->orWhereHas('copies', function ($q) use ($search) {
-                      $q->where('nomor_inventaris', 'like', "%{$search}%")
-                        ->orWhere('kode_buku_copy', 'like', "%{$search}%");
-                  });
+                    ->orWhere('penulis', 'like', "%{$search}%")
+                    ->orWhere('isbn', 'like', "%{$search}%")
+                    ->orWhere('kode_buku', 'like', "%{$search}%")
+                    ->orWhereHas('genre', function ($q) use ($search) {
+                        $q->where('nama_genre', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('rack', function ($q) use ($search) {
+                        $q->where('nama_rak', 'like', "%{$search}%")
+                            ->orWhere('lokasi', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('copies', function ($q) use ($search) {
+                        $q->where('nomor_inventaris', 'like', "%{$search}%")
+                            ->orWhere('kode_buku_copy', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -61,6 +62,7 @@ class BookController extends Controller
     {
         $genres = Genre::all();
         $racks = Rack::all();
+
         return view('books.create', compact('genres', 'racks'));
     }
 
@@ -71,7 +73,7 @@ class BookController extends Controller
             'judul' => 'required|string|max:255',
             'penulis' => 'required|string|max:255',
             'penerbit' => 'required|string|max:255',
-            'tahun_terbit' => 'required|integer|min:1000|max:' . (date('Y') + 1),
+            'tahun_terbit' => 'required|integer|min:1000|max:'.(date('Y') + 1),
             'genre_id' => 'required|exists:genres,id',
             'rack_id' => 'required|exists:racks,id',
             'bahasa' => 'required|string|max:100',
@@ -98,16 +100,16 @@ class BookController extends Controller
 
         // Generate automatic Kode Buku
         $latestBook = Book::withTrashed()->orderBy('id', 'desc')->first();
-        $nextNum = $latestBook ? ((int)substr($latestBook->kode_buku, 8)) + 1 : 1;
-        $kodeBuku = 'BK-' . date('Y') . '-' . str_pad($nextNum, 6, '0', STR_PAD_LEFT);
+        $nextNum = $latestBook ? ((int) substr($latestBook->kode_buku, 8)) + 1 : 1;
+        $kodeBuku = 'BK-'.date('Y').'-'.str_pad($nextNum, 6, '0', STR_PAD_LEFT);
 
         // Upload cover
         $coverPath = null;
         if ($request->hasFile('cover_buku')) {
             $file = $request->file('cover_buku');
-            $fileName = time() . '_' . $file->getClientOriginalName();
+            $fileName = time().'_'.$file->getClientOriginalName();
             $file->move(public_path('uploads/covers'), $fileName);
-            $coverPath = 'uploads/covers/' . $fileName;
+            $coverPath = 'uploads/covers/'.$fileName;
         }
 
         $book = Book::create([
@@ -129,12 +131,12 @@ class BookController extends Controller
 
         // Generate copies
         $latestCopy = BookCopy::withTrashed()->orderBy('id', 'desc')->first();
-        $nextCopyNum = $latestCopy ? ((int)substr($latestCopy->nomor_inventaris, 9)) + 1 : 1;
+        $nextCopyNum = $latestCopy ? ((int) substr($latestCopy->nomor_inventaris, 9)) + 1 : 1;
 
         for ($c = 1; $c <= $book->jumlah_eksemplar; $c++) {
             $copyNoStr = str_pad($c, 2, '0', STR_PAD_LEFT);
-            $kodeCopy = $kodeBuku . '-' . $copyNoStr;
-            $invNo = 'INV-' . date('Y') . '-' . str_pad($nextCopyNum + $c - 1, 6, '0', STR_PAD_LEFT);
+            $kodeCopy = $kodeBuku.'-'.$copyNoStr;
+            $invNo = 'INV-'.date('Y').'-'.str_pad($nextCopyNum + $c - 1, 6, '0', STR_PAD_LEFT);
 
             $copy = BookCopy::create([
                 'book_id' => $book->id,
@@ -144,7 +146,7 @@ class BookController extends Controller
                 'status' => 'Tersedia',
             ]);
 
-            $paths = \App\Services\BarcodeQrService::generateForCopy($copy);
+            $paths = BarcodeQrService::generateForCopy($copy);
             $copy->update($paths);
         }
 
@@ -161,7 +163,7 @@ class BookController extends Controller
         $addedLog = ActivityLog::where('aktivitas', 'Tambah Buku')
             ->where('deskripsi', 'like', "%{$book->kode_buku}%")
             ->first();
-        $petugasNama = $addedLog ? ($addedLog->username . ' (' . $addedLog->role . ')') : 'Petugas System';
+        $petugasNama = $addedLog ? ($addedLog->username.' ('.$addedLog->role.')') : 'Petugas System';
         $tanggalDitambahkan = $book->created_at ? $book->created_at->format('d M Y H:i') : '-';
 
         // Calculate total borrowed count (historical count of borrowings)
@@ -178,13 +180,13 @@ class BookController extends Controller
         $riwayatKerusakan = BookReturn::whereHas('bookCopy', function ($q) use ($id) {
             $q->where('book_id', $id);
         })->whereIn('kondisi_buku', ['Rusak', 'Rusak Ringan', 'Rusak Berat'])
-          ->with(['user', 'borrowing.member', 'bookCopy'])->latest()->get();
+            ->with(['user', 'borrowing.member', 'bookCopy'])->latest()->get();
 
         // Riwayat Kehilangan
         $riwayatKehilangan = BookReturn::whereHas('bookCopy', function ($q) use ($id) {
             $q->where('book_id', $id);
         })->where('kondisi_buku', 'Hilang')
-          ->with(['user', 'borrowing.member', 'bookCopy'])->latest()->get();
+            ->with(['user', 'borrowing.member', 'bookCopy'])->latest()->get();
 
         return view('books.show', compact('book', 'petugasNama', 'tanggalDitambahkan', 'jumlahDipinjam', 'riwayatPeminjaman', 'riwayatKerusakan', 'riwayatKehilangan'));
     }
@@ -194,6 +196,7 @@ class BookController extends Controller
         $book = Book::findOrFail($id);
         $genres = Genre::all();
         $racks = Rack::all();
+
         return view('books.edit', compact('book', 'genres', 'racks'));
     }
 
@@ -211,12 +214,12 @@ class BookController extends Controller
             'judul' => 'required|string|max:255',
             'penulis' => 'required|string|max:255',
             'penerbit' => 'required|string|max:255',
-            'tahun_terbit' => 'required|integer|min:1000|max:' . (date('Y') + 1),
+            'tahun_terbit' => 'required|integer|min:1000|max:'.(date('Y') + 1),
             'genre_id' => 'required|exists:genres,id',
             'rack_id' => 'required|exists:racks,id',
             'bahasa' => 'required|string|max:100',
             'jumlah_halaman' => 'required|integer|min:1',
-            'jumlah_eksemplar' => 'required|integer|min:' . $book->copies()->count(), // Cannot decrease lower than current copies count
+            'jumlah_eksemplar' => 'required|integer|min:'.$book->copies()->count(), // Cannot decrease lower than current copies count
             'cover_buku' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
             'deskripsi' => 'nullable|string',
         ], [
@@ -244,9 +247,9 @@ class BookController extends Controller
                 @unlink(public_path($coverPath));
             }
             $file = $request->file('cover_buku');
-            $fileName = time() . '_' . $file->getClientOriginalName();
+            $fileName = time().'_'.$file->getClientOriginalName();
             $file->move(public_path('uploads/covers'), $fileName);
-            $coverPath = 'uploads/covers/' . $fileName;
+            $coverPath = 'uploads/covers/'.$fileName;
         }
 
         $oldQty = $book->jumlah_eksemplar;
@@ -270,13 +273,13 @@ class BookController extends Controller
         if ($newQty > $oldQty) {
             $diff = $newQty - $oldQty;
             $latestCopy = BookCopy::withTrashed()->orderBy('id', 'desc')->first();
-            $nextCopyNum = $latestCopy ? ((int)substr($latestCopy->nomor_inventaris, 9)) + 1 : 1;
+            $nextCopyNum = $latestCopy ? ((int) substr($latestCopy->nomor_inventaris, 9)) + 1 : 1;
 
             for ($c = 1; $c <= $diff; $c++) {
                 $copyNum = $oldQty + $c;
                 $copyNoStr = str_pad($copyNum, 2, '0', STR_PAD_LEFT);
-                $kodeCopy = $book->kode_buku . '-' . $copyNoStr;
-                $invNo = 'INV-' . date('Y') . '-' . str_pad($nextCopyNum + $c - 1, 6, '0', STR_PAD_LEFT);
+                $kodeCopy = $book->kode_buku.'-'.$copyNoStr;
+                $invNo = 'INV-'.date('Y').'-'.str_pad($nextCopyNum + $c - 1, 6, '0', STR_PAD_LEFT);
 
                 $copy = BookCopy::create([
                     'book_id' => $book->id,
@@ -286,7 +289,7 @@ class BookController extends Controller
                     'status' => 'Tersedia',
                 ]);
 
-                $paths = \App\Services\BarcodeQrService::generateForCopy($copy);
+                $paths = BarcodeQrService::generateForCopy($copy);
                 $copy->update($paths);
             }
         }
@@ -319,7 +322,7 @@ class BookController extends Controller
         $oldStatus = $copy->status;
 
         $request->validate([
-            'status' => 'required|in:Tersedia,Dipinjam,Rusak,Hilang,Perbaikan'
+            'status' => 'required|in:Tersedia,Dipinjam,Rusak,Hilang,Perbaikan',
         ]);
 
         // Prevent manually changing a borrowed book status
@@ -342,8 +345,9 @@ class BookController extends Controller
         $qrContent = json_encode([
             'id' => $copy->id,
             'kode_buku_copy' => $copy->kode_buku_copy,
-            'nomor_inventaris' => $copy->nomor_inventaris
+            'nomor_inventaris' => $copy->nomor_inventaris,
         ]);
+
         return view('books.print_qr', compact('copy', 'qrContent'));
     }
 
@@ -353,6 +357,7 @@ class BookController extends Controller
         if ($copies->isEmpty()) {
             return redirect()->back()->with('error', 'Silakan pilih eksemplar buku terlebih dahulu.');
         }
+
         return view('books.print_qr_mass', compact('copies'));
     }
 
@@ -362,7 +367,7 @@ class BookController extends Controller
         $qrContent = json_encode([
             'id' => $copy->id,
             'kode_buku_copy' => $copy->kode_buku_copy,
-            'nomor_inventaris' => $copy->nomor_inventaris
+            'nomor_inventaris' => $copy->nomor_inventaris,
         ]);
 
         $qrCode = QrCode::size(300)
@@ -371,7 +376,7 @@ class BookController extends Controller
 
         return response($qrCode)
             ->header('Content-Type', 'image/svg+xml')
-            ->header('Content-Disposition', 'attachment; filename="QR_' . $copy->kode_buku_copy . '.svg"');
+            ->header('Content-Disposition', 'attachment; filename="QR_'.$copy->kode_buku_copy.'.svg"');
     }
 
     public function printBarcode($id, Request $request)
@@ -383,6 +388,7 @@ class BookController extends Controller
 
         if ($format === 'pdf') {
             $pdf = Pdf::loadView('books.print_barcode', compact('copies', 'size', 'format'))->setPaper('a4', 'portrait');
+
             return $pdf->download("barcode_{$copy->kode_buku_copy}.pdf");
         }
 
@@ -395,6 +401,7 @@ class BookController extends Controller
     public function printBarcodeMenu()
     {
         $books = Book::with('copies')->orderBy('judul')->get();
+
         return view('books.print_barcode_menu', compact('books'));
     }
 
@@ -419,7 +426,8 @@ class BookController extends Controller
 
         if ($format === 'pdf') {
             $pdf = Pdf::loadView('books.print_barcode', compact('copies', 'size', 'format'))->setPaper('a4', 'portrait');
-            return $pdf->download("label_barcode_{$size}_" . date('Ymd_His') . ".pdf");
+
+            return $pdf->download("label_barcode_{$size}_".date('Ymd_His').'.pdf');
         }
 
         return view('books.print_barcode', compact('copies', 'size', 'format'));

@@ -9,6 +9,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 class GenericExport implements FromView, ShouldAutoSize
 {
     protected $view;
+
     protected $data;
 
     public function __construct($view, $data)

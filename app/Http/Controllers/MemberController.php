@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Member;
 use App\Models\ActivityLog;
-use App\Models\Borrowing;
-use App\Models\BorrowingDetail;
+use App\Models\Member;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class MemberController extends Controller
@@ -20,10 +17,10 @@ class MemberController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('nomor_anggota', 'like', "%{$search}%")
-                  ->orWhere('kelas', 'like', "%{$search}%")
-                  ->orWhere('nomor_hp', 'like', "%{$search}%")
-                  ->orWhere('alamat', 'like', "%{$search}%");
+                    ->orWhere('nomor_anggota', 'like', "%{$search}%")
+                    ->orWhere('kelas', 'like', "%{$search}%")
+                    ->orWhere('nomor_hp', 'like', "%{$search}%")
+                    ->orWhere('alamat', 'like', "%{$search}%");
             });
         }
 
@@ -65,16 +62,16 @@ class MemberController extends Controller
 
         // Auto-generate nomor anggota
         $latestMember = Member::withTrashed()->orderBy('id', 'desc')->first();
-        $nextNum = $latestMember ? ((int)substr($latestMember->nomor_anggota, 9)) + 1 : 1;
-        $nomorAnggota = 'MBR-' . date('Y') . '-' . str_pad($nextNum, 6, '0', STR_PAD_LEFT);
+        $nextNum = $latestMember ? ((int) substr($latestMember->nomor_anggota, 9)) + 1 : 1;
+        $nomorAnggota = 'MBR-'.date('Y').'-'.str_pad($nextNum, 6, '0', STR_PAD_LEFT);
 
         // Upload foto
         $fotoPath = null;
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
-            $fileName = time() . '_' . $file->getClientOriginalName();
+            $fileName = time().'_'.$file->getClientOriginalName();
             $file->move(public_path('uploads/members'), $fileName);
-            $fotoPath = 'uploads/members/' . $fileName;
+            $fotoPath = 'uploads/members/'.$fileName;
         }
 
         $member = Member::create([
@@ -109,6 +106,7 @@ class MemberController extends Controller
     public function edit($id)
     {
         $member = Member::findOrFail($id);
+
         return view('members.edit', compact('member'));
     }
 
@@ -144,9 +142,9 @@ class MemberController extends Controller
                 @unlink(public_path($fotoPath));
             }
             $file = $request->file('foto');
-            $fileName = time() . '_' . $file->getClientOriginalName();
+            $fileName = time().'_'.$file->getClientOriginalName();
             $file->move(public_path('uploads/members'), $fileName);
-            $fotoPath = 'uploads/members/' . $fileName;
+            $fotoPath = 'uploads/members/'.$fileName;
         }
 
         $member->update([
@@ -186,8 +184,9 @@ class MemberController extends Controller
         $qrContent = json_encode([
             'id' => $member->id,
             'nomor_anggota' => $member->nomor_anggota,
-            'nama' => $member->nama
+            'nama' => $member->nama,
         ]);
+
         return view('members.print_card', compact('member', 'qrContent'));
     }
 
@@ -197,7 +196,7 @@ class MemberController extends Controller
         $qrContent = json_encode([
             'id' => $member->id,
             'nomor_anggota' => $member->nomor_anggota,
-            'nama' => $member->nama
+            'nama' => $member->nama,
         ]);
 
         $qrCode = QrCode::format('png')
@@ -207,6 +206,6 @@ class MemberController extends Controller
 
         return response($qrCode)
             ->header('Content-type', 'image/png')
-            ->header('Content-Disposition', 'attachment; filename="QR_MEMBER_' . $member->nomor_anggota . '.png"');
+            ->header('Content-Disposition', 'attachment; filename="QR_MEMBER_'.$member->nomor_anggota.'.png"');
     }
 }

@@ -13,7 +13,7 @@ class ImportExportController extends Controller
     public function importBooks(Request $request)
     {
         $request->validate([
-            'file_excel' => 'required|mimes:xlsx,xls,csv|max:2048'
+            'file_excel' => 'required|mimes:xlsx,xls,csv|max:2048',
         ], [
             'file_excel.required' => 'File Excel wajib diunggah.',
             'file_excel.mimes' => 'Format file harus .xlsx, .xls atau .csv.',
@@ -31,7 +31,7 @@ class ImportExportController extends Controller
     public function importMembers(Request $request)
     {
         $request->validate([
-            'file_excel' => 'required|mimes:xlsx,xls,csv|max:2048'
+            'file_excel' => 'required|mimes:xlsx,xls,csv|max:2048',
         ], [
             'file_excel.required' => 'File Excel wajib diunggah.',
             'file_excel.mimes' => 'Format file harus .xlsx, .xls atau .csv.',

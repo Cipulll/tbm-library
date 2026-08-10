@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Role;
-use App\Models\User;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -22,12 +22,12 @@ class CleanDatabaseSeeder extends Seeder
         // 2. Seed Roles
         $adminRole = Role::create([
             'nama' => 'Administrator',
-            'slug' => 'admin'
+            'slug' => 'admin',
         ]);
 
         $petugasRole = Role::create([
             'nama' => 'Petugas Perpustakaan',
-            'slug' => 'petugas'
+            'slug' => 'petugas',
         ]);
 
         // 3. Seed Users

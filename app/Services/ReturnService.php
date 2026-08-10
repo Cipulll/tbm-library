@@ -2,21 +2,18 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
 use App\Models\BookCopy;
+use App\Models\BookReturn;
 use App\Models\Borrowing;
 use App\Models\BorrowingDetail;
-use App\Models\BookReturn;
-use App\Models\ActivityLog;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class ReturnService
 {
     /**
      * Store return transactions.
-     *
-     * @param array $data
-     * @return BookReturn|null
      */
     public function createReturn(array $data): ?BookReturn
     {
@@ -28,7 +25,7 @@ class ReturnService
             // Iterate over items that were selected for return
             foreach ($data['items'] as $item) {
                 // If it's not checked as returned, skip it
-                if (!isset($item['returned']) || $item['returned'] !== '1') {
+                if (! isset($item['returned']) || $item['returned'] !== '1') {
                     continue;
                 }
 
@@ -61,12 +58,12 @@ class ReturnService
                 // 3. Update Book Copy Status, condition, and recalculate stock
                 $copy->update([
                     'status' => $statusBuku,
-                    'kondisi' => $kondisiInput
+                    'kondisi' => $kondisiInput,
                 ]);
                 $copy->book->updateStock();
 
                 // Log activity for this item
-                ActivityLog::log('Transaksi Pengembalian', "Menerima pengembalian buku {$copy->kode_buku_copy} dari anggota {$borrowing->member->nama} dengan kondisi {$kondisiInput} (Denda: Rp " . number_format($item['denda'], 0, ',', '.') . ")");
+                ActivityLog::log('Transaksi Pengembalian', "Menerima pengembalian buku {$copy->kode_buku_copy} dari anggota {$borrowing->member->nama} dengan kondisi {$kondisiInput} (Denda: Rp ".number_format($item['denda'], 0, ',', '.').')');
             }
 
             // 4. Update Borrowing Header Status

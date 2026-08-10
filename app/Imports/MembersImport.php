@@ -18,8 +18,8 @@ class MembersImport implements ToModel, WithHeadingRow
 
         // Auto-generate nomor anggota
         $latestMember = Member::withTrashed()->orderBy('id', 'desc')->first();
-        $nextNum = $latestMember ? ((int)substr($latestMember->nomor_anggota, 9)) + 1 : 1;
-        $nomorAnggota = 'MBR-' . date('Y') . '-' . str_pad($nextNum, 6, '0', STR_PAD_LEFT);
+        $nextNum = $latestMember ? ((int) substr($latestMember->nomor_anggota, 9)) + 1 : 1;
+        $nomorAnggota = 'MBR-'.date('Y').'-'.str_pad($nextNum, 6, '0', STR_PAD_LEFT);
 
         $jenisKelamin = 'Laki-laki';
         if (isset($row['jenis_kelamin'])) {
@@ -44,6 +44,7 @@ class MembersImport implements ToModel, WithHeadingRow
         ]);
 
         $this->importedCount++;
+
         return $member;
     }
 
