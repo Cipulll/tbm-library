@@ -127,6 +127,9 @@ class BorrowingController extends Controller
         // 1. Check if the code matches a Member number
         if (str_starts_with($code, 'MBR-') || Member::where('nomor_anggota', $code)->exists()) {
             $member = Member::where('nomor_anggota', $code)->first();
+            if (!$member) {
+                return response()->json(['success' => false, 'message' => 'Anggota tidak ditemukan.'], 404);
+            }
             if ($member->status !== 'Aktif') {
                 return response()->json(['success' => false, 'message' => "Anggota {$member->nama} nonaktif tidak dapat meminjam."], 422);
             }

@@ -221,6 +221,7 @@ body.modal-open {
 .badge-dipinjam  { background-color: rgba(21,128,61,.1); color: var(--primary); }
 .badge-rusak     { background-color: var(--warning-light); color: var(--warning); }
 .badge-hilang    { background-color: var(--danger-light); color: var(--danger); }
+.badge-perbaikan { background-color: var(--warning-light); color: var(--warning); }
 
 /* ═══════════════════════════════════════════════════════
    TOOLTIP

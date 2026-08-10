@@ -138,7 +138,7 @@
                                         {{ $copy->status === 'Dipinjam' ? 'badge-dipinjam' : '' }}
                                         {{ $copy->status === 'Rusak' ? 'badge-rusak' : '' }}
                                         {{ $copy->status === 'Hilang' ? 'badge-hilang' : '' }}
-                                        {{ $copy->status === 'Perbaikan' ? 'bg-warning-light text-warning' : '' }}
+                                        {{ $copy->status === 'Perbaikan' ? 'badge-perbaikan' : '' }}
                                     px-2.5 py-1.5 fs-7.5">
                                         {{ $copy->status }}
                                     </span>

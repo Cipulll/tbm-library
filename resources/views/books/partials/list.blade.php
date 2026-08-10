@@ -19,9 +19,12 @@
                         'Dipinjam' => 0,
                         'Rusak' => 0,
                         'Hilang' => 0,
+                        'Perbaikan' => 0,
                     ];
                     foreach ($item['copies'] as $copy) {
-                        $statusCounts[$copy->status]++;
+                        if (isset($statusCounts[$copy->status])) {
+                            $statusCounts[$copy->status]++;
+                        }
                     }
                 @endphp
                 <tr>
@@ -65,6 +68,9 @@
                             @endif
                             @if($statusCounts['Hilang'] > 0)
                                 <span class="badge badge-status badge-hilang">{{ $statusCounts['Hilang'] }} Hilang</span>
+                            @endif
+                            @if($statusCounts['Perbaikan'] > 0)
+                                <span class="badge badge-status badge-perbaikan">{{ $statusCounts['Perbaikan'] }} Perbaikan</span>
                             @endif
                         </div>
                     </td>

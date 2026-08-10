@@ -769,6 +769,15 @@ function toggleHdrMenu() {
     menu.classList.toggle('open');
     icon.className = menu.classList.contains('open') ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+    const appMain = document.getElementById('appMain');
+    if (appMain) {
+        appMain.addEventListener('animationend', function() {
+            appMain.style.animation = 'none';
+        }, { once: true });
+    }
+});
 </script>
 
 @if(session('success'))

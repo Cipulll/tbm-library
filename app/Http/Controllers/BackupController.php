@@ -57,8 +57,13 @@ class BackupController extends Controller
         }
 
         $tables = DB::select('SHOW TABLES');
-        $dbName = config('database.connections.mysql.database');
-        $tablesKey = "Tables_in_" . $dbName;
+        if (empty($tables)) {
+            return redirect()->route('backup.index')->with('success', 'Backup database berhasil dibuat (tabel kosong).');
+        }
+        $tablesKey = key((array)$tables[0]);
+
+        $connectionName = DB::getDefaultConnection();
+        $dbName = config("database.connections.{$connectionName}.database", 'Database');
 
         $sql = "-- Database Backup for {$dbName}\n";
         $sql .= "-- Generated: " . date('Y-m-d H:i:s') . "\n\n";
