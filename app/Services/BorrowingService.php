@@ -39,7 +39,14 @@ class BorrowingService
             ]);
 
             // Retrieve and update book copies
-            $copies = BookCopy::with('book')->whereIn('id', $data['copy_ids'])->get();
+            $copies = BookCopy::with('book')
+                ->whereIn('id', $data['copy_ids'])
+                ->lockForUpdate()
+                ->get();
+
+            if ($copies->count() !== count($data['copy_ids'])) {
+                throw new \Exception('Satu atau lebih eksemplar buku tidak ditemukan.');
+            }
 
             foreach ($copies as $copy) {
                 // Double check availability (concurrency safety)

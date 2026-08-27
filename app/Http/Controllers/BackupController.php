@@ -119,6 +119,7 @@ class BackupController extends Controller
 
     public function download($filename)
     {
+        $filename = $this->validatedFilename($filename);
         $path = storage_path('app/backups/'.$filename);
         if (File::exists($path)) {
             return response()->download($path);
@@ -130,10 +131,11 @@ class BackupController extends Controller
     public function restore(Request $request)
     {
         $request->validate([
-            'filename' => 'required|string',
+            'filename' => ['required', 'string', 'regex:/\Abackup_db_[0-9]{8}_[0-9]{6}\.(?:sqlite|sql)\z/'],
         ]);
 
-        $path = storage_path('app/backups/'.$request->filename);
+        $filename = $this->validatedFilename($request->filename);
+        $path = storage_path('app/backups/'.$filename);
         if (! File::exists($path)) {
             return redirect()->route('backup.index')->with('error', 'File backup tidak ditemukan.');
         }
@@ -147,7 +149,7 @@ class BackupController extends Controller
             try {
                 DB::disconnect();
                 File::copy($path, $dbPath);
-                ActivityLog::log('Restore Database', "Melakukan restore database (SQLite) menggunakan file: {$request->filename}");
+                ActivityLog::log('Restore Database', "Melakukan restore database (SQLite) menggunakan file: {$filename}");
 
                 return redirect()->route('backup.index')->with('success', 'Database SQLite berhasil di-restore.');
             } catch (\Exception $e) {
@@ -159,7 +161,7 @@ class BackupController extends Controller
 
         try {
             DB::connection()->getPdo()->exec($sql);
-            ActivityLog::log('Restore Database', "Melakukan restore database menggunakan file: {$request->filename}");
+            ActivityLog::log('Restore Database', "Melakukan restore database menggunakan file: {$filename}");
 
             return redirect()->route('backup.index')->with('success', 'Database berhasil di-restore.');
         } catch (\Exception $e) {
@@ -169,6 +171,7 @@ class BackupController extends Controller
 
     public function destroy($filename)
     {
+        $filename = $this->validatedFilename($filename);
         $path = storage_path('app/backups/'.$filename);
         if (File::exists($path)) {
             File::delete($path);
@@ -178,5 +181,15 @@ class BackupController extends Controller
         }
 
         return redirect()->route('backup.index')->with('error', 'File backup tidak ditemukan.');
+    }
+
+    private function validatedFilename(string $filename): string
+    {
+        abort_unless(
+            preg_match('/\Abackup_db_[0-9]{8}_[0-9]{6}\.(?:sqlite|sql)\z/', $filename) === 1,
+            404
+        );
+
+        return $filename;
     }
 }

@@ -12,6 +12,7 @@ use App\Models\Rack;
 use App\Services\BarcodeQrService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -107,8 +108,10 @@ class BookController extends Controller
         $coverPath = null;
         if ($request->hasFile('cover_buku')) {
             $file = $request->file('cover_buku');
-            $fileName = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('uploads/covers'), $fileName);
+            $uploadDirectory = public_path('uploads/covers');
+            File::ensureDirectoryExists($uploadDirectory);
+            $fileName = $file->hashName();
+            $file->move($uploadDirectory, $fileName);
             $coverPath = 'uploads/covers/'.$fileName;
         }
 
@@ -247,8 +250,10 @@ class BookController extends Controller
                 @unlink(public_path($coverPath));
             }
             $file = $request->file('cover_buku');
-            $fileName = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('uploads/covers'), $fileName);
+            $uploadDirectory = public_path('uploads/covers');
+            File::ensureDirectoryExists($uploadDirectory);
+            $fileName = $file->hashName();
+            $file->move($uploadDirectory, $fileName);
             $coverPath = 'uploads/covers/'.$fileName;
         }
 

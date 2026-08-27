@@ -110,7 +110,12 @@
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password" name="password" placeholder="Minimal 6 karakter" required>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Minimal 6 karakter" required>
+                            <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password" aria-label="Tampilkan password" title="Tampilkan password">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label for="role_id" class="form-label">Hak Akses / Role</label>
@@ -157,7 +162,12 @@
                                             </div>
                                             <div class="mb-3">
                                                 <label for="password{{ $usr->id }}" class="form-label">Password <span class="text-secondary small">(Kosongkan jika tidak ingin diubah)</span></label>
-                                                <input type="password" class="form-control" id="password{{ $usr->id }}" name="password" placeholder="Masukkan password baru">
+                                                <div class="input-group">
+                                                    <input type="password" class="form-control" id="password{{ $usr->id }}" name="password" placeholder="Masukkan password baru">
+                                                    <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password{{ $usr->id }}" aria-label="Tampilkan password" title="Tampilkan password">
+                                                        <i class="fa-solid fa-eye"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                             <div class="mb-3">
                                                 <label for="role_id{{ $usr->id }}" class="form-label">Hak Akses / Role</label>
@@ -177,6 +187,22 @@
                             </div>
                         </div>
 @endforeach
+@endsection
+
+@section('scripts')
+<script>
+    document.querySelectorAll('.toggle-password').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const passwordInput = document.getElementById(button.dataset.target);
+            const isHidden = passwordInput.type === 'password';
+
+            passwordInput.type = isHidden ? 'text' : 'password';
+            button.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+            button.setAttribute('title', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+            button.querySelector('i').className = isHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        });
+    });
+</script>
 @endsection
 
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Member;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class MemberController extends Controller
@@ -69,8 +70,10 @@ class MemberController extends Controller
         $fotoPath = null;
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
-            $fileName = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('uploads/members'), $fileName);
+            $uploadDirectory = public_path('uploads/members');
+            File::ensureDirectoryExists($uploadDirectory);
+            $fileName = $file->hashName();
+            $file->move($uploadDirectory, $fileName);
             $fotoPath = 'uploads/members/'.$fileName;
         }
 
@@ -142,8 +145,10 @@ class MemberController extends Controller
                 @unlink(public_path($fotoPath));
             }
             $file = $request->file('foto');
-            $fileName = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('uploads/members'), $fileName);
+            $uploadDirectory = public_path('uploads/members');
+            File::ensureDirectoryExists($uploadDirectory);
+            $fileName = $file->hashName();
+            $file->move($uploadDirectory, $fileName);
             $fotoPath = 'uploads/members/'.$fileName;
         }
 

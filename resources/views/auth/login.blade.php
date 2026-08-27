@@ -307,6 +307,9 @@
                     <div class="input-group @error('password') has-validation @enderror">
                         <span class="input-group-text" id="password-addon"><i class="fa-solid fa-key"></i></span>
                         <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" placeholder="Masukkan password" aria-describedby="password-addon" required>
+                        <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password" aria-label="Tampilkan password" title="Tampilkan password">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
                     </div>
                     @error('password')
                         <div class="invalid-feedback d-block mt-1 ps-1 small">{{ $message }}</div>
@@ -327,5 +330,18 @@
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('.toggle-password').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const passwordInput = document.getElementById(button.dataset.target);
+                const isHidden = passwordInput.type === 'password';
+
+                passwordInput.type = isHidden ? 'text' : 'password';
+                button.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+                button.setAttribute('title', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+                button.querySelector('i').className = isHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            });
+        });
+    </script>
 </body>
 </html>

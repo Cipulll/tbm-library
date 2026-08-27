@@ -32,6 +32,10 @@ class ReturnService
                 $copy = BookCopy::findOrFail($item['book_copy_id']);
                 $detail = BorrowingDetail::findOrFail($item['detail_id']);
 
+                if ($detail->borrowing_id !== $borrowing->id || $detail->book_copy_id !== $copy->id || $detail->status !== 'Dipinjam' || $copy->status !== 'Dipinjam') {
+                    throw new \InvalidArgumentException('Data pengembalian tidak sesuai dengan peminjaman aktif.');
+                }
+
                 // Map condition to copy status
                 $kondisiInput = $item['kondisi_buku'];
                 $statusBuku = 'Tersedia';

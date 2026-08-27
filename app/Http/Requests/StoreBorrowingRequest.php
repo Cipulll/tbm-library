@@ -18,7 +18,7 @@ class StoreBorrowingRequest extends FormRequest
             'tanggal_pinjam' => 'required|date',
             'tanggal_jatuh_tempo' => 'required|date|after:tanggal_pinjam',
             'copy_ids' => 'required|array|min:1',
-            'copy_ids.*' => 'exists:book_copies,id',
+            'copy_ids.*' => 'integer|distinct|exists:book_copies,id',
             'catatan' => 'nullable|string',
         ];
     }
