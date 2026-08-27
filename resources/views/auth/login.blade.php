@@ -307,6 +307,9 @@
                     <div class="input-group @error('password') has-validation @enderror">
                         <span class="input-group-text" id="password-addon"><i class="fa-solid fa-key"></i></span>
                         <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" placeholder="Masukkan password" aria-describedby="password-addon" required>
+                        <button class="btn btn-outline-secondary input-group-text" type="button" id="togglePassword" title="Tampilkan password">
+                            <i class="fa-solid fa-eye" id="togglePasswordIcon"></i>
+                        </button>
                     </div>
                     @error('password')
                         <div class="invalid-feedback d-block mt-1 ps-1 small">{{ $message }}</div>
@@ -327,5 +330,21 @@
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggle = document.getElementById('togglePassword');
+            const pwd = document.getElementById('password');
+            const icon = document.getElementById('togglePasswordIcon');
+            if (toggle && pwd && icon) {
+                toggle.addEventListener('click', function () {
+                    const isPassword = pwd.getAttribute('type') === 'password';
+                    pwd.setAttribute('type', isPassword ? 'text' : 'password');
+                    icon.classList.toggle('fa-eye');
+                    icon.classList.toggle('fa-eye-slash');
+                    toggle.setAttribute('title', isPassword ? 'Sembunyikan password' : 'Tampilkan password');
+                });
+            }
+        });
+    </script>
 </body>
 </html>

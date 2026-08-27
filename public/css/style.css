@@ -180,6 +180,23 @@ body.modal-open {
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: translateY(0); }
 
+/* Small buttons (e.g. action buttons in tables) should not translate
+   to avoid perceived blinking when the page loads or when modals open. */
+.btn.btn-xs:hover,
+.btn.btn-xs:focus {
+    transform: none !important;
+}
+
+/* Also remove focus outlines and transitions for very small action buttons
+   to prevent brief visual jumps when clicking/opening modals. */
+.btn.btn-xs {
+    transition: none !important;
+}
+.btn.btn-xs:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
 .btn-primary {
     background-color: var(--primary);
     border-color: var(--primary);
