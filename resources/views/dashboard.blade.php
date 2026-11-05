@@ -41,6 +41,36 @@
     </div>
 </div>
 
+@if($dueReminders->isNotEmpty())
+<section class="card border-0 shadow-sm mb-4" aria-labelledby="dueReminderTitle">
+    <div class="card-body p-3 p-md-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 fw-bold mb-1" id="dueReminderTitle"><i class="fa-solid fa-bell text-warning me-2"></i>Pengingat pengembalian</h2>
+                <p class="small text-secondary mb-0">Buku yang jatuh tempo dalam 2 hari atau sudah terlambat.</p>
+            </div>
+            <a href="{{ route('borrowings.index', ['status' => 'Terlambat']) }}" class="btn btn-outline-success btn-sm">Kelola peminjaman</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Anggota</th><th>Buku</th><th>Jatuh tempo</th><th>Status</th></tr></thead>
+                <tbody>
+                    @foreach($dueReminders as $detail)
+                        @php $isOverdue = \Carbon\Carbon::parse($detail->borrowing->tanggal_jatuh_tempo)->isBefore(today()); @endphp
+                        <tr>
+                            <td>{{ $detail->borrowing->member->nama ?? 'Anggota dihapus' }}</td>
+                            <td>{{ $detail->bookCopy->book->judul ?? 'Buku dihapus' }}</td>
+                            <td>{{ \Carbon\Carbon::parse($detail->borrowing->tanggal_jatuh_tempo)->format('d M Y') }}</td>
+                            <td><span class="badge {{ $isOverdue ? 'bg-danger' : 'bg-warning text-dark' }}">{{ $isOverdue ? 'Terlambat' : 'Segera jatuh tempo' }}</span></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+@endif
+
 {{-- =========================================================
      BENTO ROW 1 — Sejarah + Informasi Operasional
      ========================================================= --}}

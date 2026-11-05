@@ -7,6 +7,7 @@ use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Borrowing;
 use App\Models\Member;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\BorrowingService;
 use Carbon\Carbon;
@@ -16,10 +17,18 @@ class BorrowingController extends Controller
 {
     public function index(Request $request)
     {
-        // Auto-update status to 'Terlambat' for outstanding borrowings past due date
-        Borrowing::where('status', 'Dipinjam')
-            ->where('tanggal_jatuh_tempo', '<', Carbon::today()->format('Y-m-d'))
+        $today = Carbon::today()->toDateString();
+        $outstanding = fn ($query) => $query->where('status', 'Dipinjam');
+
+        Borrowing::whereHas('details', $outstanding)
+            ->where('status', 'Dipinjam')
+            ->whereDate('tanggal_jatuh_tempo', '<', $today)
             ->update(['status' => 'Terlambat']);
+
+        Borrowing::whereHas('details', $outstanding)
+            ->where('status', 'Terlambat')
+            ->whereDate('tanggal_jatuh_tempo', '>=', $today)
+            ->update(['status' => 'Dipinjam']);
 
         $query = Borrowing::with(['member', 'user', 'details.bookCopy.book']);
 
@@ -78,12 +87,13 @@ class BorrowingController extends Controller
     public function create()
     {
         $members = Member::where('status', 'Aktif')->orderBy('nama')->get();
+        $loanPeriodDays = (int) Setting::getVal('lama_pinjam_hari', '7');
         // Load only books that have at least one copy available
         $books = Book::whereHas('copies', function ($q) {
             $q->where('status', 'Tersedia');
         })->orderBy('judul')->get();
 
-        return view('borrowings.create', compact('members', 'books'));
+        return view('borrowings.create', compact('members', 'books', 'loanPeriodDays'));
     }
 
     /**

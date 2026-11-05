@@ -1,6 +1,6 @@
 # Dokumentasi Database & Hubungan Relasi
 
-Sistem Informasi Perpustakaan Sekolah ini dirancang menggunakan database relasional MySQL. Hubungan antar tabel diatur menggunakan Foreign Key dengan opsi integritas data (Cascade/Restrict) untuk mencegah inkonsistensi.
+Sistem Informasi TBM Bale Aksara menggunakan database relasional MySQL. `books` menyimpan data judul, sedangkan setiap unit fisik disimpan sebagai satu baris `book_copies`. Ketersediaan katalog dihitung dari eksemplar berstatus `Tersedia`; kolom jumlah pada `books` merupakan ringkasan operasional yang diperbarui saat inventaris berubah.
 
 ---
 
@@ -65,17 +65,19 @@ Unit eksemplar fisik buku. Satu baris mewakili satu buku fisik di perpustakaan.
 - `book_id` (BigInt, FK ke `books.id` - Cascade on delete)
 - `kode_buku_copy` (String, Unique: Format `BK-YYYY-XXXXXX-YY`)
 - `nomor_inventaris` (String, Unique)
-- `nomor_eksemplar` (Integer)
+- `nomor_eksemplar` (String)
 - `status` (Enum: `Tersedia`, `Dipinjam`, `Rusak`, `Hilang`, `Perbaikan`)
+- `kondisi` (String, default `Sangat Baik`)
+- `barcode_path`, `qr_code_path` (String, Nullable)
 - `created_at`, `updated_at`, `deleted_at` (Soft Delete)
 
 ### G. Tabel `members`
 Data anggota perpustakaan yang dapat meminjam buku.
 - `id` (BigInt, PK)
-- `nomor_anggota` (String, Unique: Format `MBR-XXXXXX`)
+- `nomor_anggota` (String, Unique: Format `MBR-YYYY-XXXXXX`)
 - `nama` (String)
 - `jenis_kelamin` (Enum: `Laki-laki`, `Perempuan`)
-- `kelas` (String)
+- `kelas` (String, Nullable)
 - `nomor_hp` (String)
 - `alamat` (Text)
 - `foto` (String, Nullable)
@@ -91,14 +93,14 @@ Header transaksi peminjaman (mencakup data peminjam dan penanggung jawab).
 - `tanggal_jatuh_tempo` (Date)
 - `status` (Enum: `Dipinjam`, `Selesai`, `Terlambat`, default `Dipinjam`)
 - `catatan` (Text, Nullable)
-- `created_at` & `updated_at`
+- `created_at`, `updated_at`, `deleted_at` (Soft Delete)
 
 ### I. Tabel `borrowing_details`
 Detail item buku yang dipinjam dalam satu nomor transaksi peminjaman (mendukung multi-item).
 - `id` (BigInt, PK)
 - `borrowing_id` (BigInt, FK ke `borrowings.id` - Cascade on delete)
 - `book_copy_id` (BigInt, FK ke `book_copies.id`)
-- `status` (Enum: `Dipinjam`, `Kembali`, default `Dipinjam`)
+- `status` (Enum: `Dipinjam`, `Kembali`, `Terlambat`, default `Dipinjam`)
 - `created_at` & `updated_at`
 
 ### J. Tabel `returns`
@@ -108,7 +110,7 @@ Data transaksi pengembalian per item buku.
 - `book_copy_id` (BigInt, FK ke `book_copies.id`)
 - `user_id` (BigInt, FK ke `users.id`)
 - `tanggal_kembali` (Date)
-- `kondisi_buku` (Enum: `Baik`, `Rusak`, `Hilang`)
+- `kondisi_buku` (String; nilai yang digunakan: `Baik`, `Sangat Baik`, `Rusak`, `Rusak Ringan`, `Rusak Berat`, `Hilang`)
 - `denda` (Decimal: 10,2, default `0.00`)
 - `catatan` (Text, Nullable)
 - `created_at` & `updated_at`
@@ -120,7 +122,7 @@ Catatan audit aktivitas yang dilakukan oleh petugas sistem.
 - `username` (String)
 - `role` (String)
 - `aktivitas` (String)
-- `deskripsi` (Text)
+- `deskripsi` (Text, Nullable)
 - `created_at` & `updated_at`
 
 ### L. Tabel `settings`
@@ -129,6 +131,13 @@ Menyimpan setelan operasional aplikasi (Key-Value pair).
 - `key` (String, Unique)
 - `value` (Text, Nullable)
 - `created_at` & `updated_at`
+
+Kebijakan peminjaman tersimpan sebagai key-value pada tabel ini:
+- `maks_buku_pinjam` (default `3`, dibatasi 1–50 buku aktif per anggota)
+- `lama_pinjam_hari` (default `7`, maksimal 90 hari per transaksi)
+- `denda_aktif` (default `1`) dan `denda_nominal` (default `2000` per hari)
+
+Nilai kebijakan divalidasi saat transaksi peminjaman dibuat. Pengingat keterlambatan dan jatuh tempo dihitung dari tanggal jatuh tempo serta detail peminjaman yang masih berstatus `Dipinjam`.
 
 ---
 

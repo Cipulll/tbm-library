@@ -73,7 +73,7 @@
                 <tbody>
                     @forelse($books as $index => $book)
                         @php
-                            $dipinjam = $book->jumlah_eksemplar - $book->stok_tersedia;
+                            $dipinjam = $book->borrowed_copies;
                         @endphp
                         <tr>
                             <td class="ps-4 text-secondary fw-semibold">{{ $books->firstItem() + $index }}</td>
@@ -101,14 +101,14 @@
                                 <small class="text-secondary fs-8 d-block">{{ $book->rack->lokasi ?? '' }}</small>
                             </td>
                             <td class="text-center">
-                                <div class="fs-7"><span class="fw-bold text-success">{{ $book->stok_tersedia }}</span> / <span class="fw-semibold text-secondary">{{ $book->jumlah_eksemplar }}</span></div>
+                                <div class="fs-7"><span class="fw-bold text-success">{{ $book->available_copies }}</span> / <span class="fw-semibold text-secondary">{{ $book->copies_count }}</span></div>
                                 <span class="badge bg-light text-secondary border px-1.5 py-0.5 fs-8 mt-1">Dipinjam: {{ $dipinjam }}</span>
                             </td>
                             <td>
-                                @if($book->stok_tersedia > 0)
+                                @if($book->available_copies > 0)
                                     <span class="badge bg-success-light text-success border px-2 py-1 fs-8">Tersedia</span>
                                 @else
-                                    <span class="badge bg-danger-light text-danger border px-2 py-1 fs-8">Dipinjam Habis</span>
+                                    <span class="badge bg-light text-secondary border px-2 py-1 fs-8">Tidak tersedia</span>
                                 @endif
                             </td>
                             <td class="pe-4 text-end">
@@ -178,5 +178,3 @@
 </div>
 
 @endsection
-
-

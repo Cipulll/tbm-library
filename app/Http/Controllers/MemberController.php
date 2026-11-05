@@ -101,9 +101,13 @@ class MemberController extends Controller
         $member = Member::findOrFail($id);
         $totalPinjam = $member->totalBorrowedBooks();
         $totalTerlambat = $member->totalOverdueCount();
-        $riwayatPeminjaman = $member->borrowings()->with(['details.bookCopy.book', 'user'])->latest()->get();
+        $riwayatPeminjaman = $member->borrowings()
+            ->with(['details.bookCopy.book', 'user', 'returns'])
+            ->latest()
+            ->get();
+        $totalDenda = $riwayatPeminjaman->flatMap(fn ($borrowing) => $borrowing->returns)->sum('denda');
 
-        return view('members.show', compact('member', 'totalPinjam', 'totalTerlambat', 'riwayatPeminjaman'));
+        return view('members.show', compact('member', 'totalPinjam', 'totalTerlambat', 'totalDenda', 'riwayatPeminjaman'));
     }
 
     public function edit($id)

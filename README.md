@@ -1,29 +1,30 @@
 # Sistem Informasi TBM Bale Aksara - Laravel 12 & Bootstrap 5
 
-Sistem Informasi Taman Bacaan Masyarakat berbasis web yang dirancang khusus untuk petugas (admin) untuk mempermudah inventarisasi buku, pencatatan anggota, pencatatan transaksi peminjaman dan pengembalian, serta cetak laporan (PDF & Excel).
+Sistem Informasi Taman Baca Masyarakat dengan katalog buku publik serta panel petugas untuk inventarisasi, anggota, sirkulasi, dan laporan.
 
 ---
 
 ## Fitur Utama
 
 1. **Dashboard Statistik Terintegrasi**
-   - Total Buku, Tersedia, Dipinjam, Rusak, Hilang.
-   - Grafik interaktif bulanan tren peminjaman dan pengembalian menggunakan Chart.js.
-2. **Katalog Buku & Manajemen Eksemplar Fisik**
-   - Penomoran kode buku otomatis (`BK-000001` atau `BK-000001-01`, `BK-000001-02` jika memiliki lebih dari 1 eksemplar).
+   - Pengingat buku jatuh tempo dan terlambat untuk petugas.
+2. **Landing page & katalog publik**
+   - Pengunjung dapat melihat koleksi, mencari buku, memfilter genre dan ketersediaan tanpa login.
+   - Detail buku menampilkan sinopsis, metadata, lokasi rak, dan jumlah eksemplar tersedia.
+3. **Katalog Buku & Manajemen Eksemplar Fisik**
+   - Penomoran kode buku otomatis (`BK-YYYY-XXXXXX`) dan salinan (`BK-YYYY-XXXXXX-YY`).
    - Penempatan lokasi rak dan upload cover gambar buku.
    - Perubahan status otomatis saat peminjaman dan pengembalian.
    - Penambahan dan penghapusan salinan fisik (eksemplar) secara individual.
-3. **Data Peminjam (Siswa)**
-   - CRUD lengkap peminjam perpustakaan.
-4. **Transaksi Peminjaman & Pengembalian**
+4. **Anggota & kebijakan sirkulasi**
+   - Riwayat peminjaman, tanggal kembali, kondisi buku, dan akumulasi denda tercatat.
+   - Batas jumlah buku aktif dan lama pinjam diatur oleh admin.
+5. **Transaksi Peminjaman & Pengembalian**
    - Validasi peminjaman: mencegah meminjam buku rusak/hilang, mencegah meminjam ulang buku yang sama sebelum dikembalikan.
    - Pengembalian dengan memilih kondisi pengembalian (Baik, Rusak, Hilang) yang secara otomatis memperbarui status buku fisik.
-5. **Pencarian Realtime**
-   - Pencarian realtime berbasis AJAX pada katalog buku.
-6. **Laporan & Ekspor**
-   - Cetak PDF print-ready dengan layout surat resmi.
-   - Ekspor data CSV terformat UTF-8 (kompatibel langsung dengan Microsoft Excel).
+6. **Pencarian & laporan**
+   - Pencarian katalog dan filter buku.
+   - Cetak PDF print-ready dan ekspor spreadsheet Excel (.xlsx).
 
 ---
 
@@ -66,31 +67,44 @@ Nyalakan Control Panel XAMPP dan aktifkan service **MySQL** (dan **Apache** jika
 ### 5. Jalankan Migrasi Database dan Seeder
 Jalankan perintah berikut untuk membuat seluruh tabel database dan mengisinya dengan data awal petugas:
 ```bash
-php artisan migrate:fresh --seed
+php artisan migrate --seed
 ```
+> `migrate:fresh` menghapus semua tabel dan data. Gunakan hanya jika memang ingin membuat ulang database kosong.
 
 ### 6. Jalankan Server Laravel
 Mulai server pengembangan lokal dengan perintah:
 ```bash
 php artisan serve
 ```
-Aplikasi akan aktif dan dapat diakses melalui browser pada alamat:
-`http://127.0.0.1:8000` (atau `localhost:8000`)
+Aplikasi akan aktif dan dapat diakses melalui browser pada alamat `http://127.0.0.1:8000`. Halaman awal adalah landing page publik; panel petugas tersedia melalui tautan **Login Petugas** atau `/login`. Katalog buku tersedia di `/katalog`.
 
 ---
 
 ## Informasi Akun Petugas Default
 
-Untuk masuk ke dalam sistem, gunakan kredensial berikut:
+Di lingkungan lokal, seeder membuat akun administrator berikut secara otomatis saat menjalankan `php artisan migrate --seed` atau `php artisan db:seed`:
 
-- **Username**: `admin`
-- **Password**: `password`
+- **Username:** `admin`
+- **Password:** `password`
+
+Segera ganti password setelah login. Untuk mengganti kredensial seed, isi variabel berikut di `.env` sebelum menjalankan seeder:
+
+```env
+ADMIN_NAME=Administrator
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=password-baru-yang-kuat
+```
+
+Di lingkungan production, `ADMIN_USERNAME` dan `ADMIN_PASSWORD` wajib diisi secara eksplisit; seeder tidak memakai kredensial default.
 
 ---
 
 ## Struktur Database
 Sistem menggunakan relasi database terstruktur:
 * **users**: data login petugas perpustakaan.
-* **books**: data inventaris buku fisik individual (eksemplar).
-* **borrowers**: data anggota peminjam (siswa).
-* **borrowings**: catatan transaksi peminjaman, tanggal jatuh tempo, tanggal kembali, dan kondisi buku saat dikembalikan.
+* **books**: data judul/master buku; inventaris fisik disimpan per unit pada **book_copies**.
+* **members**: data anggota peminjam.
+* **borrowings** dan **borrowing_details**: transaksi serta item yang dipinjam.
+* **returns**: catatan pengembalian per eksemplar, kondisi, dan denda.
+
+Aturan jumlah buku aktif dan lama peminjaman diatur melalui menu **Pengaturan**. Nilai awalnya 3 buku dan 7 hari. Lihat [DATABASE.md](DATABASE.md) untuk skema dan [USAGE.md](USAGE.md) untuk alur pemakaian.

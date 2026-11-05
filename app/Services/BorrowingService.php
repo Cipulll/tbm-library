@@ -7,6 +7,7 @@ use App\Models\BookCopy;
 use App\Models\Borrowing;
 use App\Models\BorrowingDetail;
 use App\Models\Member;
+use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -18,15 +19,29 @@ class BorrowingService
     public function createBorrowing(array $data): Borrowing
     {
         return DB::transaction(function () use ($data) {
-            $member = Member::findOrFail($data['member_id']);
+            $member = Member::whereKey($data['member_id'])->lockForUpdate()->firstOrFail();
 
             // Validate active member status
             if ($member->status !== 'Aktif') {
                 throw new \Exception("Anggota '{$member->nama}' berstatus Nonaktif dan tidak dapat melakukan peminjaman.");
             }
 
+            $maxBooks = (int) Setting::getVal('maks_buku_pinjam', '3');
+            $loanPeriodDays = (int) Setting::getVal('lama_pinjam_hari', '7');
+            $activeBooks = $member->activeBorrowingDetails()->count();
+
+            if ($activeBooks + count($data['copy_ids']) > $maxBooks) {
+                throw new \Exception("Batas pinjaman anggota adalah {$maxBooks} buku. Anggota ini masih meminjam {$activeBooks} buku.");
+            }
+
+            $borrowDate = Carbon::parse($data['tanggal_pinjam'])->startOfDay();
+            $dueDate = Carbon::parse($data['tanggal_jatuh_tempo'])->startOfDay();
+            if ($dueDate->greaterThan($borrowDate->copy()->addDays($loanPeriodDays))) {
+                throw new \Exception("Lama peminjaman maksimal {$loanPeriodDays} hari.");
+            }
+
             // Determine initial status based on due date
-            $status = Carbon::parse($data['tanggal_jatuh_tempo'])->isPast() ? 'Terlambat' : 'Dipinjam';
+            $status = $dueDate->isBefore(Carbon::today()) ? 'Terlambat' : 'Dipinjam';
 
             // Create Borrowing Header
             $borrowing = Borrowing::create([

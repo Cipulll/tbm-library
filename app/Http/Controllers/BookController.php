@@ -20,7 +20,12 @@ class BookController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Book::with(['genre', 'rack', 'copies']);
+        $query = Book::with(['genre', 'rack'])
+            ->withCount('copies')
+            ->withCount([
+                'copies as available_copies' => fn ($copies) => $copies->where('status', 'Tersedia'),
+                'copies as borrowed_copies' => fn ($copies) => $copies->where('status', 'Dipinjam'),
+            ]);
 
         // Realtime search filters
         if ($request->filled('search')) {
@@ -160,7 +165,10 @@ class BookController extends Controller
 
     public function show($id)
     {
-        $book = Book::with(['genre', 'rack', 'copies'])->findOrFail($id);
+        $book = Book::with(['genre', 'rack', 'copies'])
+            ->withCount('copies')
+            ->withCount(['copies as available_copies' => fn ($copies) => $copies->where('status', 'Tersedia')])
+            ->findOrFail($id);
 
         // Fetch officer who added the book from activity logs
         $addedLog = ActivityLog::where('aktivitas', 'Tambah Buku')

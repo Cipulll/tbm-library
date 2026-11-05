@@ -5,19 +5,14 @@ Dokumen ini menjelaskan alur kerja operasional dan petunjuk penggunaan fitur-fit
 ---
 
 ## 1. Alur Masuk Sistem (Login)
-1. Akses aplikasi melalui browser pada alamat `http://localhost:8000`. Anda akan diarahkan otomatis ke halaman login.
+1. Akses `http://localhost:8000` untuk membuka landing page publik. Katalog dapat dilihat tanpa login; pilih **Login Petugas** untuk masuk ke panel pengelolaan.
 2. Masukkan **Username** dan **Password** petugas.
 3. Klik tombol **Masuk Ke Dashboard**. Jika ingin tetap masuk tanpa log out otomatis saat browser ditutup, centang opsi **Ingat Saya**.
 
 ---
 
 ## 2. Dashboard Statistik
-Dashboard menampilkan metrik realtime perpustakaan:
-- **Metrik KPI:** Total judul buku, total eksemplar fisik di rak, jumlah anggota aktif, dan jumlah petugas terdaftar.
-- **Kondisi Eksemplar:** Informasi jumlah unit buku berstatus Tersedia, Sedang Dipinjam, Rusak, Hilang, atau Sedang Diperbaiki.
-- **Grafik Sirkulasi:** Tren naik-turun transaksi peminjaman & pengembalian per bulan menggunakan visualisasi Chart.js.
-- **Distribusi Buku & Genre:** Diagram lingkaran status fisik eksemplar dan grafik batang genre terpopuler.
-- **Log Petugas:** Audit trail log aktivitas petugas terbaru.
+Dashboard petugas menampilkan informasi TBM, akses cepat peminjaman/pengembalian, serta pengingat eksemplar yang sudah terlambat atau jatuh tempo dalam dua hari.
 
 ---
 
@@ -39,6 +34,12 @@ Menu pengelolaan data master terletak di sidebar navigasi.
 - Pendaftaran anggota perpustakaan dilengkapi dengan upload foto profil.
 - Memiliki fitur filter status keanggotaan (Aktif/Nonaktif).
 - Memiliki fitur **Cetak Kartu Anggota** berukuran standar ID Card lengkap dengan cetakan QR Code personal.
+- Halaman detail anggota menampilkan riwayat item pinjaman, tanggal kembali, kondisi, dan denda yang tercatat. Akumulasi denda bukan status pembayaran.
+
+### D. Katalog publik
+- Pengunjung membuka menu **Katalog Buku** tanpa akun petugas.
+- Cari berdasarkan judul, penulis, penerbit, ISBN atau genre; filter genre dan ketersediaan juga tersedia.
+- Detail buku menunjukkan metadata, lokasi rak, sinopsis, dan jumlah salinan yang statusnya tersedia.
 
 ---
 
@@ -47,7 +48,7 @@ Setiap eksemplar buku memiliki nomor inventaris unik dengan format QR Code.
 1. Masuk ke menu **Buku** lalu klik tombol **Detail (Ikon Mata)** pada salah satu judul buku.
 2. Di tabel daftar eksemplar, Anda dapat:
    - Mengubah status fisik eksemplar (Tersedia, Rusak, Hilang, Perbaikan).
-   - Mengunduh QR Code dalam file gambar PNG (`Save`).
+   - Mengunduh QR Code sebagai file SVG (`Save`).
    - Mencetak label QR Code eksemplar secara tunggal (`Print`).
    - Centang beberapa eksemplar dan klik **Cetak QR Terpilih** untuk mencetak label secara massal sekaligus.
 
@@ -56,7 +57,7 @@ Setiap eksemplar buku memiliki nomor inventaris unik dengan format QR Code.
 ## 5. Alur Transaksi Sirkulasi
 
 ### A. Transaksi Peminjaman (Multi-Item Checkout)
-Sistem mendukung peminjaman maksimal hingga beberapa buku dalam satu kali transaksi:
+Sistem mendukung peminjaman beberapa buku dalam satu transaksi:
 1. Masuk ke menu **Peminjaman** -> klik **Peminjaman Baru**.
 2. Pilih anggota yang akan meminjam (bisa dicari manual atau dengan men-scan kartu anggota menggunakan kamera/USB reader).
 3. Masukkan buku ke keranjang belanja dengan cara:
@@ -64,6 +65,7 @@ Sistem mendukung peminjaman maksimal hingga beberapa buku dalam satu kali transa
    - Men-scan QR code label buku menggunakan kamera laptop/HP.
    - Mengarahkan scanner USB ke barcode eksemplar buku.
 4. Klik **Proses Peminjaman** untuk menyimpan transaksi.
+5. Admin dapat mengatur batas buku yang belum dikembalikan dan lama pinjam maksimal di **Pengaturan** (nilai awal: 3 buku dan 7 hari). Sistem memvalidasi batas ini saat menyimpan transaksi.
 
 ### B. Transaksi Pengembalian (Scan & Denda Otomatis)
 Pengembalian diproses per item eksemplar buku menggunakan scanner:
@@ -77,7 +79,7 @@ Pengembalian diproses per item eksemplar buku menggunakan scanner:
 ---
 
 ## 6. Laporan & Ekspor Dokumen
-Sistem menyediakan 10 jenis dokumen laporan.
+Sistem menyediakan 11 jenis dokumen laporan.
 1. Masuk ke menu **Laporan**.
 2. Pilih salah satu **Jenis Laporan**.
 3. Jika laporan membutuhkan rentang waktu (seperti transaksi peminjaman/pengembalian), tentukan **Rentang Tanggal**.

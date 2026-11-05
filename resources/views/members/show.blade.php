@@ -90,6 +90,13 @@
                         <h3 class="fw-bold text-danger mb-0">{{ $totalTerlambat }}</h3>
                     </div>
                 </div>
+                <div class="col-12">
+                    <div class="bg-light p-3 rounded-3 border-start border-warning border-4 text-center">
+                        <span class="text-secondary small d-block mb-1">Akumulasi denda tercatat</span>
+                        <h3 class="fw-bold text-dark mb-0">Rp {{ number_format($totalDenda, 0, ',', '.') }}</h3>
+                        <small class="text-secondary">Belum menunjukkan status pembayaran.</small>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -103,35 +110,45 @@
                             <th>Judul Buku / Eksemplar</th>
                             <th>Tgl Pinjam</th>
                             <th>Jatuh Tempo</th>
+                            <th class="d-none d-md-table-cell">Dikembalikan</th>
+                            <th class="d-none d-lg-table-cell">Kondisi kembali</th>
                             <th>Status</th>
+                            <th class="text-end">Denda</th>
                         </tr>
                     </thead>
                     <tbody>
                         @php $no = 1; @endphp
                         @forelse($riwayatPeminjaman as $borrowing)
                             @foreach($borrowing->details as $detail)
+                                @php
+                                    $returnRecord = $borrowing->returns->firstWhere('book_copy_id', $detail->book_copy_id);
+                                    $displayStatus = $detail->status === 'Dipinjam' && \Carbon\Carbon::parse($borrowing->tanggal_jatuh_tempo)->isBefore(today()) ? 'Terlambat' : $detail->status;
+                                @endphp
                                 <tr>
-                                    <td>{{ $no++ }}</td>
+                                    <td class="d-none d-md-table-cell">{{ $no++ }}</td>
                                     <td>
                                         <strong>{{ $detail->bookCopy?->book?->judul ?? 'Buku Terhapus' }}</strong><br>
                                         <span class="badge bg-light text-dark font-mono fs-8 border mt-1">{{ $detail->bookCopy?->kode_buku_copy ?? '-' }}</span>
                                     </td>
                                     <td>{{ \Carbon\Carbon::parse($borrowing->tanggal_pinjam)->format('d M Y') }}</td>
                                     <td>{{ \Carbon\Carbon::parse($borrowing->tanggal_jatuh_tempo)->format('d M Y') }}</td>
+                                    <td class="d-none d-md-table-cell">{{ $returnRecord ? \Carbon\Carbon::parse($returnRecord->tanggal_kembali)->format('d M Y') : '-' }}</td>
+                                    <td class="d-none d-lg-table-cell">{{ $returnRecord?->kondisi_buku ?? '-' }}</td>
                                     <td>
                                         <span class="badge 
-                                            {{ $detail->status === 'Dipinjam' ? 'bg-primary-light text-primary' : '' }}
-                                            {{ $detail->status === 'Kembali' ? 'bg-success-light text-success' : '' }}
-                                            {{ $detail->status === 'Terlambat' ? 'bg-danger-light text-danger' : '' }}
+                                            {{ $displayStatus === 'Dipinjam' ? 'bg-primary-light text-primary' : '' }}
+                                            {{ $displayStatus === 'Kembali' ? 'bg-success-light text-success' : '' }}
+                                            {{ $displayStatus === 'Terlambat' ? 'bg-danger-light text-danger' : '' }}
                                         ">
-                                            {{ $detail->status }}
+                                            {{ $displayStatus }}
                                         </span>
                                     </td>
+                                    <td class="text-end">{{ $returnRecord ? 'Rp '.number_format($returnRecord->denda, 0, ',', '.') : '-' }}</td>
                                 </tr>
                             @endforeach
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4">Belum ada riwayat transaksi sirkulasi untuk anggota ini.</td>
+                                <td colspan="8" class="text-center text-muted py-4">Belum ada riwayat transaksi sirkulasi untuk anggota ini.</td>
                             </tr>
                         @endforelse
                     </tbody>

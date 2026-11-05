@@ -86,21 +86,21 @@
             <div class="mt-auto bg-light rounded-4 p-3 border d-flex justify-content-around text-center">
                 <div>
                     <span class="text-secondary small fw-medium">Total Eksemplar</span>
-                    <h4 class="fw-bold text-primary mt-1 mb-0">{{ $book->jumlah_eksemplar }}</h4>
+                    <h4 class="fw-bold text-primary mt-1 mb-0">{{ $book->copies_count }}</h4>
                 </div>
                 <div class="border-end"></div>
                 <div>
                     <span class="text-secondary small fw-medium">Stok Tersedia</span>
-                    <h4 class="fw-bold text-success mt-1 mb-0">{{ $book->stok_tersedia }}</h4>
+                    <h4 class="fw-bold text-success mt-1 mb-0">{{ $book->available_copies }}</h4>
                 </div>
                 <div class="border-end"></div>
                 <div>
                     <span class="text-secondary small fw-medium">Status Sirkulasi</span>
                     <h4 class="fw-bold text-secondary mt-1 mb-0">
-                        @if($book->stok_tersedia > 0)
+                        @if($book->available_copies > 0)
                             <span class="badge bg-success-light text-success border font-normal fs-6 px-3 py-1">Tersedia</span>
                         @else
-                            <span class="badge bg-danger-light text-danger border font-normal fs-6 px-3 py-1">Dipinjam Habis</span>
+                            <span class="badge bg-light text-secondary border font-normal fs-6 px-3 py-1">Tidak tersedia</span>
                         @endif
                     </h4>
                 </div>
@@ -335,4 +335,3 @@
     </div>
 @endforeach
 @endsection
-

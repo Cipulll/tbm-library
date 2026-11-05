@@ -45,13 +45,16 @@ Jalankan perintah berikut untuk meng-generate key keamanan aplikasi Laravel:
 php artisan key:generate
 ```
 
-### 5. Jalankan Migrasi Database
-Jalankan migrasi tanpa data contoh:
+### 5. Jalankan Migrasi dan Seeder
+Jalankan migrasi dan isi data awal termasuk akun admin lokal:
 
 ```bash
-php artisan migrate --force
+php artisan migrate --seed
 ```
-Seeder hanya membuat role, pengaturan denda, dan akun administrator jika `ADMIN_NAME`, `ADMIN_USERNAME`, serta `ADMIN_PASSWORD` diisi terlebih dahulu pada `.env`.
+
+Di lingkungan lokal, akun awal adalah **username `admin`** dan **password `password`**. Segera ganti password setelah login. Untuk menentukan kredensial sendiri sebelum seeding, isi `ADMIN_NAME`, `ADMIN_USERNAME`, dan `ADMIN_PASSWORD` pada `.env`.
+
+Di production, kredensial admin harus diatur secara eksplisit pada environment sebelum menjalankan seeder. Jangan gunakan password default.
 
 ### 6. Jalankan Server Lokal Laravel
 Untuk menjalankan aplikasi, gunakan server bawaan artisan:
@@ -62,4 +65,3 @@ php artisan serve
 Secara default, aplikasi akan berjalan di `http://127.0.0.1:8000`.
 
 ---
-

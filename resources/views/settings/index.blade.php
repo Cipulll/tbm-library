@@ -14,10 +14,27 @@
     <div class="col-12 col-md-6">
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body p-4">
-                <h5 class="fw-bold text-dark mb-4 border-bottom pb-2">Kebijakan Denda Keterlambatan</h5>
+                <h5 class="fw-bold text-dark mb-4 border-bottom pb-2">Kebijakan Peminjaman</h5>
                 
                 <form action="{{ route('settings.update') }}" method="POST">
                     @csrf
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-sm-6">
+                            <label for="maks_buku_pinjam" class="form-label">Maksimal buku per anggota</label>
+                            <input type="number" name="maks_buku_pinjam" id="maks_buku_pinjam" class="form-control @error('maks_buku_pinjam') is-invalid @enderror" value="{{ old('maks_buku_pinjam', $maksBukuPinjam) }}" min="1" max="50" required>
+                            <small class="text-secondary">Termasuk semua buku yang belum dikembalikan (1–50).</small>
+                            @error('maks_buku_pinjam')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label for="lama_pinjam_hari" class="form-label">Lama pinjam maksimal (hari)</label>
+                            <input type="number" name="lama_pinjam_hari" id="lama_pinjam_hari" class="form-control @error('lama_pinjam_hari') is-invalid @enderror" value="{{ old('lama_pinjam_hari', $lamaPinjamHari) }}" min="1" max="90" required>
+                            <small class="text-secondary">Tanggal jatuh tempo boleh lebih cepat, maksimal 90 hari.</small>
+                            @error('lama_pinjam_hari')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-3">Denda keterlambatan</h6>
                     
                     <!-- Toggle Fine Active -->
                     <div class="mb-4">
@@ -58,6 +75,7 @@
         <div class="card border-0 shadow-sm rounded-4 h-100 p-4 bg-light">
             <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-circle-info text-primary me-2"></i>Aturan Penghitungan Denda</h5>
             <div class="text-secondary small" style="line-height: 1.6;">
+                <p>Kebijakan yang ditetapkan berlaku untuk transaksi baru. Perubahan tidak mengubah transaksi yang sudah berjalan.</p>
                 <p>Saat denda aktif:</p>
                 <ul>
                     <li>Denda secara otomatis dikalkulasikan di halaman <strong>Pengembalian</strong> ketika buku copy di-scan.</li>

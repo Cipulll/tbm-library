@@ -72,8 +72,8 @@
                     <td class="text-center">{{ $book->tahun_terbit }}</td>
                     <td>{{ $book->genre->nama_genre ?? '-' }}</td>
                     <td>{{ $book->rack->kode_rak ?? '-' }}</td>
-                    <td class="text-center">{{ $book->jumlah_eksemplar }}</td>
-                    <td class="text-center">{{ $book->stok_tersedia }}</td>
+                    <td class="text-center">{{ $book->copies_count }}</td>
+                    <td class="text-center">{{ $book->available_copies }}</td>
                 </tr>
             @endforeach
         </tbody>

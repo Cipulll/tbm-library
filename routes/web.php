@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BorrowingController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\ImportExportController;
@@ -16,10 +17,10 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-// Guest redirect to login
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// Public landing page and book catalog
+Route::get('/', [CatalogController::class, 'home'])->name('home');
+Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/katalog/{book}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

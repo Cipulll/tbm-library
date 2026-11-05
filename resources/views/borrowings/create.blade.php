@@ -67,7 +67,8 @@
                     <!-- Tanggal Jatuh Tempo -->
                     <div class="mb-3">
                         <label for="tanggal_jatuh_tempo" class="form-label">Tanggal Jatuh Tempo (Batas Kembali)</label>
-                        <input type="date" class="form-control @error('tanggal_jatuh_tempo') is-invalid @enderror" id="tanggal_jatuh_tempo" name="tanggal_jatuh_tempo" value="{{ old('tanggal_jatuh_tempo', date('Y-m-d', strtotime('+7 days'))) }}" required>
+                        <input type="date" class="form-control @error('tanggal_jatuh_tempo') is-invalid @enderror" id="tanggal_jatuh_tempo" name="tanggal_jatuh_tempo" value="{{ old('tanggal_jatuh_tempo', date('Y-m-d', strtotime("+{$loanPeriodDays} days"))) }}" required>
+                        <small class="text-secondary">Maksimal {{ $loanPeriodDays }} hari sesuai kebijakan perpustakaan.</small>
                         @error('tanggal_jatuh_tempo')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

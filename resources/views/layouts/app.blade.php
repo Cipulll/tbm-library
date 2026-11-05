@@ -454,6 +454,13 @@
     @media (max-width: 767.98px) {
         .app-main { padding: 1.25rem 1rem 0; }
         .page-header { flex-direction: column; align-items: flex-start; }
+        .page-header__actions { width: 100%; }
+        .page-header__actions > .btn { flex: 1 1 auto; }
+        .page-header__subtitle { line-height: 1.5; }
+        .table-responsive { -webkit-overflow-scrolling: touch; }
+        .table-responsive > .table { min-width: 600px; }
+        .form-control, .form-select { font-size: 16px; }
+        .btn { min-height: 40px; }
     }
     @keyframes fadeInUp {
         from { opacity:0; transform:translateY(10px); }

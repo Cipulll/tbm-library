@@ -87,7 +87,9 @@ class ReportController extends Controller
         switch ($type) {
             case 'books':
                 $title = 'Laporan Data Buku';
-                $query = Book::with(['genre', 'rack']);
+                $query = Book::with(['genre', 'rack'])
+                    ->withCount('copies')
+                    ->withCount(['copies as available_copies' => fn ($copies) => $copies->where('status', 'Tersedia')]);
                 if ($genreId) {
                     $query->where('genre_id', $genreId);
                 }
