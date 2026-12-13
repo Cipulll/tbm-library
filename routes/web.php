@@ -8,7 +8,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\ImportController;
-use App\Http\Controllers\LogController;
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\RackController;
 use App\Http\Controllers\ReportController;
@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Route;
 // Public Routes (Katalog Publik)
 Route::get('/', [CatalogController::class, 'index'])->name('home');
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/books/{id}/cover', [BookController::class, 'coverImage'])->name('books.cover');
+Route::get('/copies/{id}/barcode.svg', [BookController::class, 'copyBarcode'])->name('copies.barcode');
+Route::get('/copies/{id}/qr.svg', [BookController::class, 'copyQr'])->name('copies.qr');
 Route::get('/katalog/{book}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // Auth Routes
@@ -56,7 +59,7 @@ Route::middleware(['auth.petugas'])->group(function () {
     // Peminjaman
     Route::get('/borrowings', [BorrowingController::class, 'index'])->name('borrowings.index');
     Route::get('/borrowings/create', [BorrowingController::class, 'create'])->name('borrowings.create');
-    Route::get('/borrowings/books/{book}/copies', [BorrowingController::class, 'getBookCopies'])->name('borrowings.books.copies');
+    Route::get('/borrowings/books/{book}/copies', [BorrowingController::class, 'getAvailableCopies'])->name('borrowings.books.copies');
     Route::post('/borrowings/scan', [BorrowingController::class, 'scan'])->name('borrowings.scan');
     Route::post('/borrowings', [BorrowingController::class, 'store'])->name('borrowings.store');
 
@@ -87,15 +90,15 @@ Route::middleware(['auth.petugas'])->group(function () {
 
         // Backup Database
         Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
-        Route::post('/backup/run', [BackupController::class, 'run'])->name('backup.run');
+        Route::post('/backup/run', [BackupController::class, 'dbBackup'])->name('backup.run');
         Route::get('/backup/download/{file}', [BackupController::class, 'download'])->name('backup.download');
         Route::post('/backup/restore', [BackupController::class, 'restore'])->name('backup.restore');
         Route::delete('/backup/{file}', [BackupController::class, 'destroy'])->name('backup.destroy');
 
         // Log Aktivitas
-        Route::get('/logs', [LogController::class, 'index'])->name('logs.index');
-        Route::post('/logs/clear', [LogController::class, 'clear'])->name('logs.clear');
-        Route::delete('/logs/{log}', [LogController::class, 'destroy'])->name('logs.destroy');
+        Route::get('/logs', [ActivityLogController::class, 'index'])->name('logs.index');
+        Route::post('/logs/clear', [ActivityLogController::class, 'clear'])->name('logs.clear');
+        Route::delete('/logs/{log}', [ActivityLogController::class, 'destroy'])->name('logs.destroy');
     });
 });
 

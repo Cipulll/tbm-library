@@ -564,6 +564,9 @@
                     <li><a class="hdr-dropdown-item {{ Request::routeIs('users.*') ? 'active-item' : '' }}" href="{{ route('users.index') }}">
                         <i class="fa-solid fa-user-gear"></i> Kelola Petugas
                     </a></li>
+                    <li><a class="hdr-dropdown-item {{ Request::routeIs('settings.*') ? 'active-item' : '' }}" href="{{ route('settings.index') }}">
+                        <i class="fa-solid fa-gear"></i> Pengaturan
+                    </a></li>
 
                     <li><a class="hdr-dropdown-item {{ Request::routeIs('backup.*') ? 'active-item' : '' }}" href="{{ route('backup.index') }}">
                         <i class="fa-solid fa-database"></i> Backup & Restore
@@ -661,6 +664,9 @@
         <div class="mob-section">Admin</div>
         <a href="{{ route('users.index') }}" class="mob-link {{ Request::routeIs('users.*') ? 'active' : '' }}">
             <i class="fa-solid fa-user-gear"></i> Kelola Petugas
+        </a>
+        <a href="{{ route('settings.index') }}" class="mob-link {{ Request::routeIs('settings.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-gear"></i> Pengaturan
         </a>
 
         <a href="{{ route('backup.index') }}" class="mob-link {{ Request::routeIs('backup.*') ? 'active' : '' }}">

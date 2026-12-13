@@ -10,6 +10,8 @@ class Book extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $hidden = ['cover_data'];
+
     protected $fillable = [
         'kode_buku',
         'isbn',
@@ -24,6 +26,7 @@ class Book extends Model
         'jumlah_eksemplar',
         'stok_tersedia',
         'cover_buku',
+        'cover_data',
         'deskripsi',
     ];
 

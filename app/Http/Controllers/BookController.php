@@ -109,15 +109,12 @@ class BookController extends Controller
         $nextNum = $latestBook ? ((int) substr($latestBook->kode_buku, 8)) + 1 : 1;
         $kodeBuku = 'BK-'.date('Y').'-'.str_pad($nextNum, 6, '0', STR_PAD_LEFT);
 
-        // Upload cover
-        $coverPath = null;
+        // Cover disimpan sebagai data gambar di database (filesystem deployment read-only),
+        // lalu disajikan lewat route books.cover.
+        $coverData = null;
         if ($request->hasFile('cover_buku')) {
             $file = $request->file('cover_buku');
-            $uploadDirectory = public_path('uploads/covers');
-            File::ensureDirectoryExists($uploadDirectory);
-            $fileName = $file->hashName();
-            $file->move($uploadDirectory, $fileName);
-            $coverPath = 'uploads/covers/'.$fileName;
+            $coverData = 'data:'.$file->getMimeType().';base64,'.base64_encode(file_get_contents($file->getRealPath()));
         }
 
         $book = Book::create([
@@ -133,9 +130,14 @@ class BookController extends Controller
             'jumlah_halaman' => $request->jumlah_halaman,
             'jumlah_eksemplar' => $request->jumlah_eksemplar,
             'stok_tersedia' => $request->jumlah_eksemplar,
-            'cover_buku' => $coverPath,
+            'cover_buku' => null,
+            'cover_data' => $coverData,
             'deskripsi' => $request->deskripsi,
         ]);
+
+        if ($coverData) {
+            $book->update(['cover_buku' => 'books/'.$book->id.'/cover']);
+        }
 
         // Generate copies
         $latestCopy = BookCopy::withTrashed()->orderBy('id', 'desc')->first();
@@ -252,17 +254,11 @@ class BookController extends Controller
         ]);
 
         $coverPath = $book->cover_buku;
+        $coverData = $book->cover_data;
         if ($request->hasFile('cover_buku')) {
-            // Delete old cover
-            if ($coverPath && file_exists(public_path($coverPath))) {
-                @unlink(public_path($coverPath));
-            }
             $file = $request->file('cover_buku');
-            $uploadDirectory = public_path('uploads/covers');
-            File::ensureDirectoryExists($uploadDirectory);
-            $fileName = $file->hashName();
-            $file->move($uploadDirectory, $fileName);
-            $coverPath = 'uploads/covers/'.$fileName;
+            $coverData = 'data:'.$file->getMimeType().';base64,'.base64_encode(file_get_contents($file->getRealPath()));
+            $coverPath = 'books/'.$book->id.'/cover';
         }
 
         $oldQty = $book->jumlah_eksemplar;
@@ -279,6 +275,7 @@ class BookController extends Controller
             'bahasa' => $request->bahasa,
             'jumlah_halaman' => $request->jumlah_halaman,
             'cover_buku' => $coverPath,
+            'cover_data' => $coverData,
             'deskripsi' => $request->deskripsi,
         ]);
 
@@ -444,5 +441,35 @@ class BookController extends Controller
         }
 
         return view('books.print_barcode', compact('copies', 'size', 'format'));
+    }
+
+    public function coverImage($id)
+    {
+        $book = Book::findOrFail($id);
+        abort_if(! $book->cover_data, 404);
+
+        if (preg_match('/\Adata:([^;]+);base64,(.+)\z/s', $book->cover_data, $m)) {
+            return response(base64_decode($m[2]))
+                ->header('Content-Type', $m[1])
+                ->header('Cache-Control', 'public, max-age=86400');
+        }
+
+        abort(404);
+    }
+
+    public function copyBarcode($id)
+    {
+        $copy = BookCopy::with('book')->findOrFail($id);
+
+        return response(BarcodeQrService::barcodeSvg($copy))
+            ->header('Content-Type', 'image/svg+xml');
+    }
+
+    public function copyQr($id)
+    {
+        $copy = BookCopy::with('book')->findOrFail($id);
+
+        return response(BarcodeQrService::qrSvg($copy))
+            ->header('Content-Type', 'image/svg+xml');
     }
 }
