@@ -108,3 +108,5 @@ Sistem menggunakan relasi database terstruktur:
 * **returns**: catatan pengembalian per eksemplar, kondisi, dan denda.
 
 Aturan jumlah buku aktif dan lama peminjaman diatur melalui menu **Pengaturan**. Nilai awalnya 3 buku dan 7 hari. Lihat [DATABASE.md](DATABASE.md) untuk skema dan [USAGE.md](USAGE.md) untuk alur pemakaian.
+
+Zona waktu aplikasi: Asia/Jakarta (WIB).
