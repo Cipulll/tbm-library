@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // The app runs behind Vercel's proxy; trust forwarded headers so
+        // generated URLs use https instead of http.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'auth.petugas' => AuthPetugas::class,
             'role' => RoleMiddleware::class,
