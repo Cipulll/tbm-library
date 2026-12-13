@@ -119,7 +119,8 @@ Route::get('/setup-baleaksara/{token}/diag', function (string $token) {
 
     try {
         $response = app(\App\Http\Controllers\CatalogController::class)->index(request());
-        return response('OK: '.get_class($response), 200)->header('Content-Type', 'text/plain');
+        $html = $response->render();
+        return response('OK rendered '.strlen($html).' bytes', 200)->header('Content-Type', 'text/plain');
     } catch (\Throwable $e) {
         return response(
             get_class($e).': '.$e->getMessage()."\n".$e->getFile().':'.$e->getLine(),
