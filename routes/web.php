@@ -99,35 +99,3 @@ Route::middleware(['auth.petugas'])->group(function () {
     });
 });
 
-// Temporary one-time setup route: runs migrations and seeders.
-// Protected by the SETUP_TOKEN environment variable; removed after setup.
-Route::get('/setup-baleaksara/{token}', function (string $token) {
-    $expected = (string) env('SETUP_TOKEN', '');
-    abort_unless($expected !== '' && hash_equals($expected, $token), 404);
-
-    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-    $output = \Illuminate\Support\Facades\Artisan::output();
-    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
-    $output .= \Illuminate\Support\Facades\Artisan::output();
-
-    return response($output, 200)->header('Content-Type', 'text/plain');
-});
-
-// Temporary diagnostic route (removed after setup).
-Route::get('/setup-baleaksara/{token}/diag', function (string $token) {
-    $expected = (string) env('SETUP_TOKEN', '');
-    abort_unless($expected !== '' && hash_equals($expected, $token), 404);
-
-    try {
-        $user = \App\Models\User::where('username', 'admin')->first();
-        auth()->login($user);
-        $response = app(\App\Http\Controllers\DashboardController::class)->index(request());
-        $html = $response->render();
-        return response('OK rendered '.strlen($html).' bytes', 200)->header('Content-Type', 'text/plain');
-    } catch (\Throwable $e) {
-        return response(
-            get_class($e).': '.$e->getMessage()."\n".$e->getFile().':'.$e->getLine(),
-            200
-        )->header('Content-Type', 'text/plain');
-    }
-});
