@@ -111,3 +111,19 @@ Route::get('/setup-baleaksara/{token}', function (string $token) {
 
     return response($output, 200)->header('Content-Type', 'text/plain');
 });
+
+// Temporary diagnostic route (removed after setup).
+Route::get('/setup-baleaksara/{token}/diag', function (string $token) {
+    $expected = (string) env('SETUP_TOKEN', '');
+    abort_unless($expected !== '' && hash_equals($expected, $token), 404);
+
+    try {
+        $response = app(\App\Http\Controllers\CatalogController::class)->index(request());
+        return response('OK: '.get_class($response), 200)->header('Content-Type', 'text/plain');
+    } catch (\Throwable $e) {
+        return response(
+            get_class($e).': '.$e->getMessage()."\n".$e->getFile().':'.$e->getLine(),
+            200
+        )->header('Content-Type', 'text/plain');
+    }
+});
