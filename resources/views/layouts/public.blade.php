@@ -214,7 +214,7 @@
     <nav class="public-nav navbar navbar-expand-md">
         <div class="container">
             <a class="brand d-flex align-items-center gap-2" href="{{ route('home') }}">
-                <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM Bale Aksara">
+                <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM Bale Aksara" style="border-radius: 22%;">
                 <span class="brand__copy">TBM Bale Aksara<small>Taman Baca Masyarakat</small></span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Buka navigasi">

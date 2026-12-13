@@ -270,7 +270,7 @@
 
     <div class="login-card">
         <div class="login-brand">
-            <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM Bale Aksara">
+            <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM Bale Aksara" style="border-radius: 22%;">
             <h4>TBM Bale Aksara</h4>
             <p>Yayasan Madania Universal Nusantara</p>
         </div>

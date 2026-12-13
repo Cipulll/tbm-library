@@ -480,7 +480,7 @@
         <!-- Brand -->
         <a href="{{ route('dashboard') }}" class="hdr-brand">
             <div class="hdr-brand__logo-wrap">
-                <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM" class="hdr-brand__logo">
+                <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM" class="hdr-brand__logo" style="border-radius: 22%;">
             </div>
             <div>
                 <span class="hdr-brand__name">
@@ -717,7 +717,7 @@
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <div class="footer-logo-wrap">
-                        <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo" class="footer-logo">
+                        <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo" class="footer-logo" style="border-radius: 22%;">
                     </div>
                     <div class="app-footer__brand">TBM Bale Aksara</div>
                 </div>

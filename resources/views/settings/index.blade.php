@@ -6,7 +6,7 @@
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
     <div>
         <h4 class="fw-bold mb-1 text-primary"><i class="fa-solid fa-sliders me-2"></i>Pengaturan Sistem</h4>
-        <p class="text-secondary mb-0">Konfigurasi parameter operasional perpustakaan sekolah</p>
+        <p class="text-secondary mb-0">Konfigurasi parameter operasional TBM Bale Aksara</p>
     </div>
 </div>
 
@@ -43,7 +43,7 @@
                             <option value="1" {{ $dendaAktif === '1' ? 'selected' : '' }}>Aktif (Kenakan Denda Keterlambatan)</option>
                             <option value="0" {{ $dendaAktif === '0' ? 'selected' : '' }}>Nonaktif (Bebaskan Denda Keterlambatan)</option>
                         </select>
-                        <small class="text-secondary fs-8 mt-1 d-block">Jika dinonaktifkan, pengembalian yang terlambat tidak akan dikenakan nominal denda denda.</small>
+                        <small class="text-secondary fs-8 mt-1 d-block">Jika dinonaktifkan, pengembalian yang terlambat tidak akan dikenakan denda.</small>
                         @error('denda_aktif')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
