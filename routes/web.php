@@ -19,8 +19,8 @@ use Illuminate\Support\Facades\Route;
 
 // Public Routes (Katalog Publik)
 Route::get('/', [CatalogController::class, 'index'])->name('home');
-Route::get('/katalog', [CatalogController::class, 'index'])->name('katalog.index');
-Route::get('/katalog/{book}', [CatalogController::class, 'show'])->name('katalog.show');
+Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/katalog/{book}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
