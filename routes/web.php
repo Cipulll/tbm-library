@@ -118,7 +118,9 @@ Route::get('/setup-baleaksara/{token}/diag', function (string $token) {
     abort_unless($expected !== '' && hash_equals($expected, $token), 404);
 
     try {
-        $response = app(\App\Http\Controllers\CatalogController::class)->index(request());
+        $user = \App\Models\User::where('username', 'admin')->first();
+        auth()->login($user);
+        $response = app(\App\Http\Controllers\DashboardController::class)->index(request());
         $html = $response->render();
         return response('OK rendered '.strlen($html).' bytes', 200)->header('Content-Type', 'text/plain');
     } catch (\Throwable $e) {
