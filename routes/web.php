@@ -40,8 +40,9 @@ Route::middleware(['auth.petugas'])->group(function () {
     Route::post('/books/print-qr-mass', [BookController::class, 'printQrMass'])->name('books.print-qr-mass');
     Route::get('/books/{book}/download-qr', [BookController::class, 'downloadQr'])->name('books.download-qr');
     Route::get('/books/{book}/print-barcode', [BookController::class, 'printBarcode'])->name('books.print-barcode');
-    Route::get('/print/barcode-menu', [BookController::class, 'barcodeMenu'])->name('print.barcode-menu');
-    Route::post('/print/barcode-action', [BookController::class, 'barcodeAction'])->name('print.barcode-action');
+        Route::get('/books/{book}/print-barcode-copy', [BookController::class, 'printBarcode'])->name('books.copy.print-barcode');
+    Route::get('/print/barcode-menu', [BookController::class, 'barcodeMenu'])->name('books.print-barcode-menu');
+    Route::post('/print/barcode-action', [BookController::class, 'barcodeAction'])->name('books.print-barcode-action');
 
     // Master Anggota
     Route::resource('members', MemberController::class);
