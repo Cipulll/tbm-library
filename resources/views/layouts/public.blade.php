@@ -224,7 +224,11 @@
                 <div class="navbar-nav ms-auto align-items-md-center gap-md-2">
                     <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Beranda</a>
                     <a class="nav-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Katalog Buku</a>
-                    <a class="btn btn-green rounded-pill px-3 ms-md-2 my-2 my-md-0" href="{{ route('login') }}"><i class="fa-solid fa-lock me-1"></i>Login Petugas</a>
+                    @auth
+                        <a class="btn btn-green rounded-pill px-3 ms-md-2 my-2 my-md-0" href="{{ route('dashboard') }}"><i class="fa-solid fa-gauge me-1"></i>Dasbor Petugas</a>
+                    @else
+                        <a class="btn btn-green rounded-pill px-3 ms-md-2 my-2 my-md-0" href="{{ route('login') }}"><i class="fa-solid fa-lock me-1"></i>Login Petugas</a>
+                    @endauth
                 </div>
             </div>
         </div>

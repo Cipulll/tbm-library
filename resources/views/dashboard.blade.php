@@ -92,7 +92,7 @@
                 </p>
                 <p class="text-secondary mb-0" style="line-height:1.75; font-size:.875rem; text-align:justify;">
                     Berawal dari koleksi buku sederhana yang dirawat secara swadaya, TBM Bale Aksara kini terus berkembang
-                    menjadi ruang belajar terbuka yang menyediakan ribuan judul buku bermutu secara <em>gratis</em>. 
+                    menjadi ruang belajar terbuka yang menyediakan koleksi buku bermutu secara <em>gratis</em>. 
                     Dalam perkembangannya, kami juga berkolaborasi dengan <strong class="text-dark">mahasiswa UIN Prof. K.H. Saifuddin Zuhri (Kelompok 143 Angkatan 58)</strong> dalam rangka menyelenggarakan berbagai program unggulan kreatif untuk meningkatkan literasi membaca di kalangan masyarakat.
                     Kami percaya bahwa setiap buku yang terbuka adalah satu pintu ilmu yang tidak pernah menutup.
                 </p>

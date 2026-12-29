@@ -18,7 +18,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Public Routes (Katalog Publik)
-Route::get('/', [CatalogController::class, 'index'])->name('home');
+Route::get('/', [CatalogController::class, 'home'])->name('home');
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/books/{id}/cover', [BookController::class, 'coverImage'])->name('books.cover');
 Route::get('/copies/{id}/barcode.svg', [BookController::class, 'copyBarcode'])->name('copies.barcode');

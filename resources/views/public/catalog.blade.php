@@ -93,9 +93,14 @@
             <div class="col-12">
                 <div class="empty-collection p-4 p-md-5">
                     <span class="empty-collection__icon"><i class="fa-solid fa-book-open"></i></span>
-                    <h2 class="h5 fw-bold mb-2">Belum menemukan bukunya?</h2>
-                    <p class="text-secondary mb-3">Coba kata kunci atau kategori lain. Mungkin cerita favoritmu bersembunyi di rak yang berbeda.</p>
-                    <a href="{{ route('catalog.index') }}" class="btn btn-green rounded-pill px-4">Tampilkan semua koleksi</a>
+                    @if(request('q') || request('genre_id') || request()->boolean('tersedia'))
+                        <h2 class="h5 fw-bold mb-2">Belum menemukan bukunya?</h2>
+                        <p class="text-secondary mb-3">Coba kata kunci atau kategori lain. Mungkin cerita favoritmu bersembunyi di rak yang berbeda.</p>
+                        <a href="{{ route('catalog.index') }}" class="btn btn-green rounded-pill px-4">Tampilkan semua koleksi</a>
+                    @else
+                        <h2 class="h5 fw-bold mb-2">Koleksi sedang disiapkan</h2>
+                        <p class="text-secondary mb-0">Katalog buku TBM Bale Aksara sedang kami siapkan dan akan segera tampil di sini.</p>
+                    @endif
                 </div>
             </div>
         @endforelse
