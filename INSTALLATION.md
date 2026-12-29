@@ -52,7 +52,7 @@ Jalankan migrasi dan isi data awal termasuk akun admin lokal:
 php artisan migrate --seed
 ```
 
-Di lingkungan lokal, akun awal adalah **username `admin`** dan **password `password`**. Segera ganti password setelah login. Untuk menentukan kredensial sendiri sebelum seeding, isi `ADMIN_NAME`, `ADMIN_USERNAME`, dan `ADMIN_PASSWORD` pada `.env`.
+Di lingkungan lokal, akun awal dibuat dari variabel `ADMIN_USERNAME` dan `ADMIN_PASSWORD` di `.env`.
 
 Di production, kredensial admin harus diatur secara eksplisit pada environment sebelum menjalankan seeder. Jangan gunakan password default.
 
