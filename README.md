@@ -84,15 +84,13 @@ Aplikasi akan aktif dan dapat diakses melalui browser pada alamat `http://127.0.
 
 Di lingkungan lokal, seeder membuat akun administrator berikut secara otomatis saat menjalankan `php artisan migrate --seed` atau `php artisan db:seed`:
 
-- **Username:** `admin`
-- **Password:** `password`
 
 Segera ganti password setelah login. Untuk mengganti kredensial seed, isi variabel berikut di `.env` sebelum menjalankan seeder:
 
 ```env
 ADMIN_NAME=Administrator
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=password-baru-yang-kuat
+ADMIN_PASSWORD=isi-password-kuat-anda
 ```
 
 Di lingkungan production, `ADMIN_USERNAME` dan `ADMIN_PASSWORD` wajib diisi secara eksplisit; seeder tidak memakai kredensial default.
