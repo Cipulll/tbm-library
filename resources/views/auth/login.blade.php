@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0c4a26">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_tbm.png') }}">
     <title>Login Petugas - TBM Bale Aksara</title>
 
     <!-- Google Fonts -->
@@ -12,14 +15,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- SweetAlert2 -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
     <style>
         body {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-            background: linear-gradient(135deg, rgba(5, 46, 22, 0.88) 0%, rgba(12, 74, 38, 0.92) 100%), url('{{ asset('images/bg_login.jpeg') }}') no-repeat center center fixed;
-            background-size: cover;
+            background: linear-gradient(135deg, #052e16 0%, #0c4a26 55%, #14532d 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -270,7 +269,7 @@
 
     <div class="login-card">
         <div class="login-brand">
-            <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM Bale Aksara" style="border-radius: 22%;">
+            <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM Bale Aksara" width="76" height="76" style="border-radius: 22%;">
             <h4>TBM Bale Aksara</h4>
             <p>Yayasan Madania Universal Nusantara</p>
         </div>
@@ -295,7 +294,7 @@
                     <label for="username" class="form-label">Username</label>
                     <div class="input-group @error('username') has-validation @enderror">
                         <span class="input-group-text" id="username-addon"><i class="fa-solid fa-user"></i></span>
-                        <input type="text" class="form-control @error('username') is-invalid @enderror" id="username" name="username" value="{{ old('username') }}" placeholder="Masukkan username" aria-describedby="username-addon" required autofocus>
+                        <input type="text" class="form-control @error('username') is-invalid @enderror" id="username" name="username" value="{{ old('username') }}" placeholder="Masukkan username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="username-addon" required autofocus>
                     </div>
                     @error('username')
                         <div class="invalid-feedback d-block mt-1 ps-1 small">{{ $message }}</div>
@@ -306,7 +305,7 @@
                     <label for="password" class="form-label">Password</label>
                     <div class="input-group @error('password') has-validation @enderror">
                         <span class="input-group-text" id="password-addon"><i class="fa-solid fa-key"></i></span>
-                        <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" placeholder="Masukkan password" aria-describedby="password-addon" required>
+                        <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" placeholder="Masukkan password" autocomplete="current-password" aria-describedby="password-addon" required>
                         <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password" aria-label="Tampilkan password" title="Tampilkan password">
                             <i class="fa-solid fa-eye"></i>
                         </button>
@@ -325,11 +324,10 @@
                     Masuk ke Dashboard <i class="fa-solid fa-right-to-bracket ms-1"></i>
                 </button>
             </form>
+            <p class="text-center small mt-4 mb-0"><a href="{{ route('home') }}" class="text-decoration-none fw-semibold" style="color:#15803d"><i class="fa-solid fa-arrow-left me-1"></i>Kembali ke beranda</a></p>
         </div>
     </div>
 
-    <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.querySelectorAll('.toggle-password').forEach(function (button) {
             button.addEventListener('click', function () {

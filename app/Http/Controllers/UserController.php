@@ -69,6 +69,13 @@ class UserController extends Controller
             'role_id.required' => 'Role wajib dipilih.',
         ]);
 
+        // Jangan sampai admin satu-satunya diturunkan perannya (kehilangan akses admin).
+        $newRole = Role::find($request->role_id);
+        if ($user->isAdmin() && $newRole?->slug !== 'admin'
+            && User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->count() <= 1) {
+            return redirect()->route('users.index')->with('error', 'Tidak dapat mengubah peran admin utama satu-satunya.');
+        }
+
         $data = [
             'nama' => $request->nama,
             'username' => $request->username,

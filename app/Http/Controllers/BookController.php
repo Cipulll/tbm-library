@@ -20,7 +20,8 @@ class BookController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Book::with(['genre', 'rack'])
+        // cover_data (base64 cover) tidak ikut dimuat di daftar buku.
+        $query = Book::select(['id', 'kode_buku', 'isbn', 'judul', 'penulis', 'penerbit', 'tahun_terbit', 'genre_id', 'rack_id', 'bahasa', 'jumlah_halaman', 'jumlah_eksemplar', 'stok_tersedia', 'cover_buku', 'deskripsi', 'created_at', 'updated_at'])->with(['genre', 'rack'])
             ->withCount('copies')
             ->withCount([
                 'copies as available_copies' => fn ($copies) => $copies->where('status', 'Tersedia'),
@@ -167,7 +168,7 @@ class BookController extends Controller
 
     public function show($id)
     {
-        $book = Book::with(['genre', 'rack', 'copies'])
+        $book = Book::select(['id', 'kode_buku', 'isbn', 'judul', 'penulis', 'penerbit', 'tahun_terbit', 'genre_id', 'rack_id', 'bahasa', 'jumlah_halaman', 'jumlah_eksemplar', 'stok_tersedia', 'cover_buku', 'deskripsi', 'created_at', 'updated_at'])->with(['genre', 'rack', 'copies'])
             ->withCount('copies')
             ->withCount(['copies as available_copies' => fn ($copies) => $copies->where('status', 'Tersedia')])
             ->findOrFail($id);
@@ -410,7 +411,7 @@ class BookController extends Controller
      */
     public function printBarcodeMenu()
     {
-        $books = Book::with('copies')->orderBy('judul')->get();
+        $books = Book::select(['id', 'kode_buku', 'isbn', 'judul', 'penulis', 'penerbit', 'tahun_terbit', 'genre_id', 'rack_id', 'bahasa', 'jumlah_halaman', 'jumlah_eksemplar', 'stok_tersedia', 'cover_buku', 'deskripsi', 'created_at', 'updated_at'])->with('copies')->orderBy('judul')->get();
 
         return view('books.print_barcode_menu', compact('books'));
     }
@@ -443,15 +444,22 @@ class BookController extends Controller
         return view('books.print_barcode', compact('copies', 'size', 'format'));
     }
 
-    public function coverImage($id)
+    public function coverImage(\Illuminate\Http\Request $request, $id)
     {
-        $book = Book::findOrFail($id);
+        $book = Book::select(['id', 'cover_data'])->findOrFail($id);
         abort_if(! $book->cover_data, 404);
 
-        if (preg_match('/\Adata:([^;]+);base64,(.+)\z/s', $book->cover_data, $m)) {
+        if (preg_match('/\Adata:(image\/(?:jpeg|png|webp));base64,(.+)\z/s', $book->cover_data, $m)) {
+            $etag = '"'.sha1($m[2]).'"';
+            if ($request->headers->get('If-None-Match') === $etag) {
+                return response('', 304)->header('ETag', $etag);
+            }
+
             return response(base64_decode($m[2]))
                 ->header('Content-Type', $m[1])
-                ->header('Cache-Control', 'public, max-age=86400');
+                ->header('ETag', $etag)
+                ->header('Cache-Control', 'public, max-age=86400')
+                ->header('X-Content-Type-Options', 'nosniff');
         }
 
         abort(404);
@@ -462,7 +470,8 @@ class BookController extends Controller
         $copy = BookCopy::with('book')->findOrFail($id);
 
         return response(BarcodeQrService::barcodeSvg($copy))
-            ->header('Content-Type', 'image/svg+xml');
+            ->header('Content-Type', 'image/svg+xml')
+            ->header('Cache-Control', 'private, max-age=86400');
     }
 
     public function copyQr($id)
@@ -470,6 +479,7 @@ class BookController extends Controller
         $copy = BookCopy::with('book')->findOrFail($id);
 
         return response(BarcodeQrService::qrSvg($copy))
-            ->header('Content-Type', 'image/svg+xml');
+            ->header('Content-Type', 'image/svg+xml')
+            ->header('Cache-Control', 'private, max-age=86400');
     }
 }

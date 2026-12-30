@@ -1,2 +1,18 @@
 User-agent: *
-Disallow:
+Disallow: /login
+Disallow: /dashboard
+Disallow: /books
+Disallow: /members
+Disallow: /borrowings
+Disallow: /returns
+Disallow: /reports
+Disallow: /genres
+Disallow: /racks
+Disallow: /users
+Disallow: /settings
+Disallow: /backup
+Disallow: /logs
+Disallow: /print
+Disallow: /copies
+
+Sitemap: https://baleaksara.web.id/sitemap.xml

@@ -19,7 +19,7 @@
                     <label for="q" class="form-label small fw-bold">Apa yang ingin kamu baca?</label>
                     <div class="input-group">
                         <span class="input-group-text border-end-0 bg-white" style="border-color:#e4e8df;border-radius:11px 0 0 11px"><i class="fa-solid fa-magnifying-glass text-success"></i></span>
-                        <input id="q" name="q" class="form-control border-start-0" style="border-radius:0 11px 11px 0" value="{{ request('q') }}" placeholder="Judul, penulis, penerbit, atau ISBN">
+                        <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" maxlength="120" class="form-control border-start-0" style="border-radius:0 11px 11px 0" value="{{ request('q') }}" placeholder="Judul, penulis, penerbit, atau ISBN">
                     </div>
                 </div>
                 <div class="col-12 col-md-3">
@@ -99,7 +99,8 @@
                         <a href="{{ route('catalog.index') }}" class="btn btn-green rounded-pill px-4">Tampilkan semua koleksi</a>
                     @else
                         <h2 class="h5 fw-bold mb-2">Koleksi sedang disiapkan</h2>
-                        <p class="text-secondary mb-0">Katalog buku TBM Bale Aksara sedang kami siapkan dan akan segera tampil di sini.</p>
+                        <p class="text-secondary mb-3">Katalog buku TBM Bale Aksara sedang kami siapkan dan akan segera tampil di sini. Sementara itu, silakan berkunjung dan membaca langsung di TBM.</p>
+                        <a href="{{ route('home') }}#kunjungi" class="btn btn-green rounded-pill px-4">Lihat informasi kunjungan</a>
                     @endif
                 </div>
             </div>

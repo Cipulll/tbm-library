@@ -7,7 +7,7 @@ use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GenreController;
-use App\Http\Controllers\ImportController;
+use App\Http\Controllers\ImportExportController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\RackController;
@@ -21,13 +21,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [CatalogController::class, 'home'])->name('home');
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/books/{id}/cover', [BookController::class, 'coverImage'])->name('books.cover');
-Route::get('/copies/{id}/barcode.svg', [BookController::class, 'copyBarcode'])->name('copies.barcode');
-Route::get('/copies/{id}/qr.svg', [BookController::class, 'copyQr'])->name('copies.qr');
 Route::get('/katalog/{book}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Guarded Routes (Petugas & Admin)
@@ -36,25 +34,29 @@ Route::middleware(['auth.petugas'])->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Barcode/QR eksemplar hanya untuk petugas (kode inventaris tidak publik)
+    Route::get('/copies/{id}/barcode.svg', [BookController::class, 'copyBarcode'])->name('copies.barcode');
+    Route::get('/copies/{id}/qr.svg', [BookController::class, 'copyQr'])->name('copies.qr');
+
     // Master Buku
     Route::resource('books', BookController::class);
     Route::post('/books/copies/{copy}/status', [BookController::class, 'updateCopyStatus'])->name('books.copies.status');
-    Route::get('/books/{book}/print-qr', [BookController::class, 'printQr'])->name('books.print-qr');
-    Route::post('/books/print-qr-mass', [BookController::class, 'printQrMass'])->name('books.print-qr-mass');
-    Route::get('/books/{book}/download-qr', [BookController::class, 'downloadQr'])->name('books.download-qr');
+    Route::get('/books/{book}/print-qr', [BookController::class, 'printQrCode'])->name('books.print-qr');
+    Route::post('/books/print-qr-mass', [BookController::class, 'printQrCodeMass'])->name('books.print-qr-mass');
+    Route::get('/books/{book}/download-qr', [BookController::class, 'downloadQrCode'])->name('books.download-qr');
     Route::get('/books/{book}/print-barcode', [BookController::class, 'printBarcode'])->name('books.print-barcode');
         Route::get('/books/{book}/print-barcode-copy', [BookController::class, 'printBarcode'])->name('books.copy.print-barcode');
-    Route::get('/print/barcode-menu', [BookController::class, 'barcodeMenu'])->name('books.print-barcode-menu');
-    Route::post('/print/barcode-action', [BookController::class, 'barcodeAction'])->name('books.print-barcode-action');
+    Route::get('/print/barcode-menu', [BookController::class, 'printBarcodeMenu'])->name('books.print-barcode-menu');
+    Route::post('/print/barcode-action', [BookController::class, 'printBarcodeAction'])->name('books.print-barcode-action');
 
     // Master Anggota
     Route::resource('members', MemberController::class);
     Route::get('/members/{member}/print-card', [MemberController::class, 'printCard'])->name('members.print-card');
-    Route::get('/members/{member}/download-qr', [MemberController::class, 'downloadQr'])->name('members.download-qr');
+    Route::get('/members/{member}/download-qr', [MemberController::class, 'downloadQrCode'])->name('members.download-qr');
 
     // Master Genre & Rak
-    Route::resource('genres', GenreController::class)->except(['show']);
-    Route::resource('racks', RackController::class)->except(['show']);
+    Route::resource('genres', GenreController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('racks', RackController::class)->only(['index', 'store', 'update', 'destroy']);
 
     // Peminjaman
     Route::get('/borrowings', [BorrowingController::class, 'index'])->name('borrowings.index');
@@ -66,7 +68,7 @@ Route::middleware(['auth.petugas'])->group(function () {
     // Pengembalian
     Route::get('/returns', [ReturnController::class, 'index'])->name('returns.index');
     Route::get('/returns/create', [ReturnController::class, 'create'])->name('returns.create');
-    Route::get('/returns/borrowings/{id}', [ReturnController::class, 'getBorrowingDetail'])->name('returns.borrowings.show');
+    Route::get('/returns/borrowings/{id}', [ReturnController::class, 'getBorrowingDetails'])->name('returns.borrowings.show');
     Route::post('/returns/scan', [ReturnController::class, 'scan'])->name('returns.scan');
     Route::post('/returns', [ReturnController::class, 'store'])->name('returns.store');
 
@@ -75,14 +77,14 @@ Route::middleware(['auth.petugas'])->group(function () {
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
 
     // Import Excel
-    Route::post('/import/books', [ImportController::class, 'importBooks'])->name('import.books');
-    Route::post('/import/members', [ImportController::class, 'importMembers'])->name('import.members');
+    Route::post('/import/books', [ImportExportController::class, 'importBooks'])->name('import.books');
+    Route::post('/import/members', [ImportExportController::class, 'importMembers'])->name('import.members');
 
     // Admin Only Routes
     Route::middleware(['role:admin'])->group(function () {
 
         // Kelola Petugas
-        Route::resource('users', UserController::class)->except(['show']);
+        Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
 
         // Pengaturan Sistem
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');

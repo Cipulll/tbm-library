@@ -312,7 +312,7 @@
                     <h6 class="modal-title fw-bold" id="statusModalLabel{{ $copy->id }}">Ubah Status Eksemplar</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ route('books.copy.status', $copy->id) }}" method="POST">
+                <form action="{{ route('books.copies.status', $copy->id) }}" method="POST">
                     @csrf
                     <div class="modal-body text-start">
                         <div class="mb-3">

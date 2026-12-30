@@ -4,9 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="@yield('meta_description', 'Jelajahi koleksi buku Taman Baca Masyarakat Bale Aksara.')">
+    <meta name="theme-color" content="#0d3d2c">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TBM Bale Aksara">
+    <meta property="og:title" content="@yield('title', 'TBM Bale Aksara')">
+    <meta property="og:description" content="@yield('meta_description', 'Jelajahi koleksi buku Taman Baca Masyarakat Bale Aksara.')">
+    <meta property="og:image" content="{{ asset('images/logo_tbm.png') }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_tbm.png') }}">
     <title>@yield('title', 'TBM Bale Aksara')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -117,9 +127,9 @@
         .public-card { height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 5px 20px rgba(21,51,29,.035); transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
         .public-card:hover { border-color: #d3ddce; box-shadow: 0 18px 38px rgba(21,51,29,.11); transform: translateY(-5px); }
         .book-cover-wrap { position: relative; overflow: hidden; background: #eaf0e7; }
-        .book-cover { display: block; width: 100%; aspect-ratio: 4 / 3.2; object-fit: cover; transition: transform .35s ease; }
+        .book-cover { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .35s ease; }
         .public-card:hover .book-cover { transform: scale(1.035); }
-        .book-cover-placeholder { display: grid; width: 100%; aspect-ratio: 4 / 3.2; place-items: center; background: radial-gradient(circle at 70% 22%,#fff5dc,transparent 35%), linear-gradient(145deg,#dfece0,#f6f1e3); color: #72a17a; font-size: 2rem; }
+        .book-cover-placeholder { display: grid; width: 100%; aspect-ratio: 3 / 4; place-items: center; background: radial-gradient(circle at 70% 22%,#fff5dc,transparent 35%), linear-gradient(145deg,#dfece0,#f6f1e3); color: #72a17a; font-size: 2rem; }
         .book-cover-placeholder--portrait { aspect-ratio: 3 / 4; }
         .book-card__body { display: flex; min-height: 166px; flex-direction: column; align-items: flex-start; padding: 1rem 1.1rem 1.1rem; }
         .book-card__genre { color: var(--green); font-size: .67rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
@@ -214,7 +224,7 @@
     <nav class="public-nav navbar navbar-expand-md">
         <div class="container">
             <a class="brand d-flex align-items-center gap-2" href="{{ route('home') }}">
-                <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM Bale Aksara" style="border-radius: 22%;">
+                <img src="{{ asset('images/logo_tbm.png') }}" alt="Logo TBM Bale Aksara" width="44" height="44" style="border-radius: 22%;">
                 <span class="brand__copy">TBM Bale Aksara<small>Taman Baca Masyarakat</small></span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Buka navigasi">
@@ -242,7 +252,7 @@
         <div class="container">
             <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pb-3">
                 <div class="d-flex align-items-center gap-2">
-                    <img src="{{ asset('images/logo_tbm.png') }}" alt="" width="34" height="34" class="rounded-circle bg-white p-1">
+                    <img src="{{ asset('images/logo_tbm.png') }}" alt="" width="34" height="34" loading="lazy" decoding="async" class="rounded-circle bg-white p-1">
                     <div><div class="public-footer__brand">TBM Bale Aksara</div><small>Yayasan Madania Universal Nusantara</small></div>
                 </div>
                 <a class="text-decoration-none fw-semibold" href="{{ route('catalog.index') }}">Jelajahi koleksi <i class="fa-solid fa-arrow-right ms-1"></i></a>

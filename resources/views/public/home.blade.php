@@ -70,7 +70,7 @@
             <h2>Cerita baik dimulai dari satu halaman.</h2>
             <p class="mb-0">Temukan bacaan pilihan untuk menemani belajar, berimajinasi, dan melihat dunia dari sudut yang baru.</p>
         </div>
-        <a href="{{ route('catalog.index', ['tersedia' => 1]) }}" class="section-link">Lihat semua buku <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="{{ route('catalog.index') }}" class="section-link">Lihat semua buku <i class="fa-solid fa-arrow-right"></i></a>
     </div>
 
     <div class="row g-3 g-lg-4">
@@ -88,7 +88,7 @@
                         <span class="book-card__genre">{{ $book->genre?->nama_genre ?? 'Koleksi umum' }}</span>
                         <h3 class="book-card__title"><a href="{{ route('catalog.show', $book) }}">{{ $book->judul }}</a></h3>
                         <p class="book-card__author mb-3">{{ $book->penulis }}</p>
-                        <span class="availability-pill"><i class="fa-solid fa-circle-check"></i>{{ $book->available_copies }} eksemplar tersedia</span>
+                        <span class="availability-pill {{ $book->available_copies ? '' : 'bg-light text-secondary border-secondary-subtle' }}"><i class="fa-solid {{ $book->available_copies ? 'fa-circle-check' : 'fa-clock' }}"></i>{{ $book->available_copies ? $book->available_copies.' eksemplar tersedia' : 'Sedang dipinjam' }}</span>
                     </div>
                 </article>
             </div>
