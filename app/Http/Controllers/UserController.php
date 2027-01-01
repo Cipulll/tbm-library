@@ -24,14 +24,14 @@ class UserController extends Controller
         $request->validate([
             'nama' => 'required|string|max:255',
             'username' => 'required|string|unique:users,username|max:255',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:8',
             'role_id' => 'required|exists:roles,id',
         ], [
             'nama.required' => 'Nama wajib diisi.',
             'username.required' => 'Username wajib diisi.',
             'username.unique' => 'Username sudah digunakan.',
             'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal 6 karakter.',
+            'password.min' => 'Password minimal 8 karakter.',
             'role_id.required' => 'Role wajib dipilih.',
         ]);
 
@@ -59,13 +59,13 @@ class UserController extends Controller
                 'max:255',
                 Rule::unique('users')->ignore($user->id),
             ],
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8',
             'role_id' => 'required|exists:roles,id',
         ], [
             'nama.required' => 'Nama wajib diisi.',
             'username.required' => 'Username wajib diisi.',
             'username.unique' => 'Username sudah digunakan.',
-            'password.min' => 'Password minimal 6 karakter.',
+            'password.min' => 'Password minimal 8 karakter.',
             'role_id.required' => 'Role wajib dipilih.',
         ]);
 

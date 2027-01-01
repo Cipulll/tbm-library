@@ -21,7 +21,11 @@ class ImportExportController extends Controller
         ]);
 
         $import = new BooksImport;
-        Excel::import($import, $request->file('file_excel'));
+        try {
+            Excel::import($import, $request->file('file_excel'));
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Import buku gagal. Pastikan isi file Excel sesuai format template, lalu coba lagi.');
+        }
 
         ActivityLog::log('Import Buku', "Mengimpor {$import->getImportedCount()} buku dari Excel");
 
@@ -39,7 +43,11 @@ class ImportExportController extends Controller
         ]);
 
         $import = new MembersImport;
-        Excel::import($import, $request->file('file_excel'));
+        try {
+            Excel::import($import, $request->file('file_excel'));
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Import anggota gagal. Pastikan isi file Excel sesuai format template, lalu coba lagi.');
+        }
 
         ActivityLog::log('Import Anggota', "Mengimpor {$import->getImportedCount()} anggota dari Excel");
 
