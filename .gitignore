@@ -24,3 +24,10 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# rahasia & deploy lokal
+.env.*
+!.env.example
+*.pem
+*.key
+.vercel/
