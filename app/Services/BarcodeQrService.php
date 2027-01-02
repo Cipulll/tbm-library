@@ -23,11 +23,31 @@ class BarcodeQrService
 
     public static function barcodeSvg(BookCopy $copy): string
     {
-        $copy->loadMissing('book');
-        $barcodeValue = $copy->book->kode_buku ?? $copy->kode_buku_copy;
+        // Barcode label eksemplar mengkodekan kode eksemplar itu sendiri
+        // (bukan kode buku) supaya hasil scan peminjaman/pengembalian
+        // menunjuk eksemplar yang tepat.
+        $barcodeValue = $copy->kode_buku_copy;
+        if (! $barcodeValue) {
+            $copy->loadMissing('book');
+            $barcodeValue = $copy->book->kode_buku ?? (string) $copy->id;
+        }
         $generator = new BarcodeGeneratorSVG;
 
         return $generator->getBarcode($barcodeValue, $generator::TYPE_CODE_128, 2, 45);
+    }
+
+    /**
+     * Data URI siap pakai sebagai src <img> di pratinjau label maupun PDF,
+     * tanpa request tambahan ke route barcode/QR yang butuh sesi login.
+     */
+    public static function barcodeDataUri(BookCopy $copy): string
+    {
+        return 'data:image/svg+xml;base64,'.base64_encode(self::barcodeSvg($copy));
+    }
+
+    public static function qrDataUri(BookCopy $copy): string
+    {
+        return 'data:image/svg+xml;base64,'.base64_encode(self::qrSvg($copy));
     }
 
     public static function qrSvg(BookCopy $copy): string

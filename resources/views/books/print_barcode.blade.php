@@ -62,8 +62,8 @@
         }
 
         .label-50x25 .label-header img {
-            width: 8mm;
-            height: 8mm;
+            width: 6mm;
+            height: 6mm;
             object-fit: contain;
         }
 
@@ -140,7 +140,7 @@
         }
 
         .label-70x35 .spine-logo-area {
-            height: 8.5mm;
+            height: 6.5mm;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -148,7 +148,7 @@
         }
 
         .label-70x35 .spine-logo-area img {
-            height: 8mm;
+            height: 6mm;
             width: auto;
             object-fit: contain;
         }
@@ -295,6 +295,56 @@
             text-align: left;
         }
 
+        /* Barcode & QR graphics on the label */
+        .label-70x35 .spine-qr-img {
+            width: 10mm;
+            height: 10mm;
+            margin-top: 1mm;
+            display: block;
+        }
+
+        .label-70x35 .details-barcode {
+            margin-top: 1mm;
+            text-align: center;
+            width: 100%;
+        }
+
+        .label-70x35 .details-barcode img {
+            width: 100%;
+            height: 7.5mm;
+            display: block;
+        }
+
+        .label-70x35 .details-barcode-code {
+            font-size: 5pt;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        .label-50x25 .label-codes-row {
+            display: flex;
+            align-items: center;
+            gap: 2mm;
+            width: 100%;
+            margin-top: 1mm;
+        }
+
+        .label-50x25 .label-barcode-img {
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 8mm;
+            display: block;
+        }
+
+        .label-50x25 .label-qr-img {
+            width: 9mm;
+            height: 9mm;
+            flex: 0 0 auto;
+            display: block;
+        }
+
         /* A4 Multi Label Layout */
         .a4-page {
             width: 210mm;
@@ -377,6 +427,17 @@
             }
         }
 
+        if (!function_exists('getLabelCodeImages')) {
+            function getLabelCodeImages($copy) {
+                // Grafis barcode (kode eksemplar) & QR sungguhan sebagai
+                // data URI SVG, tampil di pratinjau, cetak, maupun PDF.
+                return [
+                    'barcode' => \App\Services\BarcodeQrService::barcodeDataUri($copy),
+                    'qr' => \App\Services\BarcodeQrService::qrDataUri($copy),
+                ];
+            }
+        }
+
         // Warna tema seiras/seragam: Hijau Brand TBM Bale Aksara
         $themeColor = '#15803d';
     @endphp
@@ -411,6 +472,7 @@
                         @foreach($row as $copy)
                             @php
                                 $codes = getLabelCodes($copy);
+                                $codeImages = getLabelCodeImages($copy);
                             @endphp
                             <td style="width: 33%; padding: 4px; border: none; vertical-align: top;">
                                 <table style="width: 100%; border: 1px solid #cbd5e1; background: #ffffff; height: 120px; border-collapse: collapse;">
@@ -427,7 +489,7 @@
                                                 <tr><td style="padding: 1px; border-bottom: 0.5px solid #cbd5e1; color: #0f172a; font-size: 5.2pt;">{{ $codes['author'] }}</td></tr>
                                                 <tr><td style="padding: 1px; color: #0f172a; font-size: 5.2pt;">{{ $codes['copy'] }}</td></tr>
                                             </table>
-                                            <div style="font-size: 4.2pt; font-weight: bold; color: #64748b; margin-top: 3px;">KKN 143</div>
+                                            <img src="{{ $codeImages['qr'] }}" alt="QR Code {{ $copy->kode_buku_copy }}" style="width: 36px; height: 36px; margin-top: 3px;">
                                         </td>
                                         
                                         <!-- Divider border -->
@@ -456,6 +518,10 @@
                                                     <td style="font-weight: bold;">{{ $copy->book->rack->nama_rak ?? 'Rak Utama' }}</td>
                                                 </tr>
                                             </table>
+                                            <div style="margin-top: 4px; text-align: center;">
+                                                <img src="{{ $codeImages['barcode'] }}" alt="Barcode {{ $copy->kode_buku_copy }}" style="width: 100%; height: 26px;">
+                                                <div style="font-size: 5pt; font-weight: bold; letter-spacing: 0.4px; color: #0f172a;">{{ $copy->kode_buku_copy }}</div>
+                                            </div>
                                         </td>
                                     </tr>
                                 </table>
@@ -474,6 +540,7 @@
             @foreach($copies as $copy)
                 @php
                     $codes = getLabelCodes($copy);
+                    $codeImages = getLabelCodeImages($copy);
                 @endphp
                 <div style="page-break-after: always; padding: 10px; font-family: sans-serif;">
                     @if($size === '50x25')
@@ -500,6 +567,16 @@
                                     <div style="font-size: 5.8pt; font-weight: bold; color: #0f172a; background: #f1f5f9; padding: 2px 4px; border: 0.5px solid #cbd5e1; display: inline-block; width: 100%; box-sizing: border-box; line-height: 1.2;">
                                         {{ $codes['genre'] }} / {{ $codes['author'] }} / {{ $codes['copy'] }}
                                     </div>
+                                    <table style="width: 100%; border-collapse: collapse; border: none; margin-top: 4px;">
+                                        <tr>
+                                            <td style="vertical-align: middle; padding: 0;">
+                                                <img src="{{ $codeImages['barcode'] }}" alt="Barcode {{ $copy->kode_buku_copy }}" style="width: 100%; height: 28px;">
+                                            </td>
+                                            <td style="width: 34px; vertical-align: middle; padding: 0 0 0 6px;">
+                                                <img src="{{ $codeImages['qr'] }}" alt="QR Code {{ $copy->kode_buku_copy }}" style="width: 32px; height: 32px;">
+                                            </td>
+                                        </tr>
+                                    </table>
                                 </td>
                             </tr>
                         </table>
@@ -518,7 +595,7 @@
                                         <tr><td style="padding: 1px; border-bottom: 0.5px solid #cbd5e1; color: #0f172a; font-size: 5.2pt;">{{ $codes['author'] }}</td></tr>
                                         <tr><td style="padding: 1px; color: #0f172a; font-size: 5.2pt;">{{ $codes['copy'] }}</td></tr>
                                     </table>
-                                    <div style="font-size: 4.2pt; font-weight: bold; color: #64748b; margin-top: 3px;">KKN 143</div>
+                                    <img src="{{ $codeImages['qr'] }}" alt="QR Code {{ $copy->kode_buku_copy }}" style="width: 36px; height: 36px; margin-top: 3px;">
                                 </td>
                                 
                                 <!-- Divider border -->
@@ -547,6 +624,10 @@
                                             <td style="font-weight: bold;">{{ $copy->book->rack->nama_rak ?? 'Rak Utama' }}</td>
                                         </tr>
                                     </table>
+                                    <div style="margin-top: 4px; text-align: center;">
+                                        <img src="{{ $codeImages['barcode'] }}" alt="Barcode {{ $copy->kode_buku_copy }}" style="width: 100%; height: 26px;">
+                                        <div style="font-size: 5pt; font-weight: bold; letter-spacing: 0.4px; color: #0f172a;">{{ $copy->kode_buku_copy }}</div>
+                                    </div>
                                 </td>
                             </tr>
                         </table>
@@ -567,6 +648,7 @@
                     @foreach($chunk as $copy)
                         @php
                             $codes = getLabelCodes($copy);
+                            $codeImages = getLabelCodeImages($copy);
                         @endphp
                         <div class="label-70x35">
                             <!-- Left: Spine Label -->
@@ -579,7 +661,7 @@
                                     <div class="spine-code-row">{{ $codes['author'] }}</div>
                                     <div class="spine-code-row">{{ $codes['copy'] }}</div>
                                 </div>
-                                <div class="spine-kkn-text">KKN 143</div>
+                                <img class="spine-qr-img" src="{{ $codeImages['qr'] }}" alt="QR Code {{ $copy->kode_buku_copy }}">
                             </div>
                             
                             <!-- Dashed cut fold divider -->
@@ -606,6 +688,10 @@
                                         </tr>
                                     </table>
                                 </div>
+                                <div class="details-barcode">
+                                    <img src="{{ $codeImages['barcode'] }}" alt="Barcode {{ $copy->kode_buku_copy }}">
+                                    <div class="details-barcode-code">{{ $copy->kode_buku_copy }}</div>
+                                </div>
                             </div>
                         </div>
                     @endforeach
@@ -617,6 +703,7 @@
                 @foreach($copies as $copy)
                     @php
                         $codes = getLabelCodes($copy);
+                        $codeImages = getLabelCodeImages($copy);
                     @endphp
                     @if($size === '50x25')
                         <div class="label-50x25">
@@ -630,6 +717,10 @@
                             <div class="label-body">
                                 <div class="call-number-inline">
                                     {{ $codes['genre'] }} / {{ $codes['author'] }} / {{ $codes['copy'] }}
+                                </div>
+                                <div class="label-codes-row">
+                                    <img class="label-barcode-img" src="{{ $codeImages['barcode'] }}" alt="Barcode {{ $copy->kode_buku_copy }}">
+                                    <img class="label-qr-img" src="{{ $codeImages['qr'] }}" alt="QR Code {{ $copy->kode_buku_copy }}">
                                 </div>
                             </div>
                         </div>
@@ -645,7 +736,7 @@
                                     <div class="spine-code-row">{{ $codes['author'] }}</div>
                                     <div class="spine-code-row">{{ $codes['copy'] }}</div>
                                 </div>
-                                <div class="spine-kkn-text">KKN 143</div>
+                                <img class="spine-qr-img" src="{{ $codeImages['qr'] }}" alt="QR Code {{ $copy->kode_buku_copy }}">
                             </div>
                             
                             <!-- Dashed cut fold divider -->
@@ -671,6 +762,10 @@
                                             <td class="meta-value">{{ $copy->book->rack->nama_rak ?? 'Rak Utama' }}</td>
                                         </tr>
                                     </table>
+                                </div>
+                                <div class="details-barcode">
+                                    <img src="{{ $codeImages['barcode'] }}" alt="Barcode {{ $copy->kode_buku_copy }}">
+                                    <div class="details-barcode-code">{{ $copy->kode_buku_copy }}</div>
                                 </div>
                             </div>
                         </div>

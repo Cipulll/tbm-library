@@ -95,8 +95,10 @@ class BookController extends Controller
             'penulis.required' => 'Penulis wajib diisi.',
             'penerbit.required' => 'Penerbit wajib diisi.',
             'tahun_terbit.required' => 'Tahun terbit wajib diisi.',
-            'genre_id.required' => 'Genre wajib dipilih.',
-            'rack_id.required' => 'Rak wajib dipilih.',
+            'genre_id.required' => 'Genre wajib dipilih. Jika pilihan genre kosong, tambahkan genre terlebih dahulu melalui menu Genre Buku, lalu kembali ke formulir ini.',
+            'genre_id.exists' => 'Genre yang dipilih tidak ditemukan. Silakan pilih genre lain atau tambahkan genre melalui menu Genre Buku.',
+            'rack_id.required' => 'Rak wajib dipilih. Jika pilihan rak kosong, tambahkan rak terlebih dahulu melalui menu Rak Buku, lalu kembali ke formulir ini.',
+            'rack_id.exists' => 'Rak yang dipilih tidak ditemukan. Silakan pilih rak lain atau tambahkan rak melalui menu Rak Buku.',
             'bahasa.required' => 'Bahasa wajib diisi.',
             'jumlah_halaman.required' => 'Jumlah halaman wajib diisi.',
             'jumlah_eksemplar.required' => 'Jumlah eksemplar wajib diisi.',
@@ -243,8 +245,10 @@ class BookController extends Controller
             'penulis.required' => 'Penulis wajib diisi.',
             'penerbit.required' => 'Penerbit wajib diisi.',
             'tahun_terbit.required' => 'Tahun terbit wajib diisi.',
-            'genre_id.required' => 'Genre wajib dipilih.',
-            'rack_id.required' => 'Rak wajib dipilih.',
+            'genre_id.required' => 'Genre wajib dipilih. Jika pilihan genre kosong, tambahkan genre terlebih dahulu melalui menu Genre Buku, lalu kembali ke formulir ini.',
+            'genre_id.exists' => 'Genre yang dipilih tidak ditemukan. Silakan pilih genre lain atau tambahkan genre melalui menu Genre Buku.',
+            'rack_id.required' => 'Rak wajib dipilih. Jika pilihan rak kosong, tambahkan rak terlebih dahulu melalui menu Rak Buku, lalu kembali ke formulir ini.',
+            'rack_id.exists' => 'Rak yang dipilih tidak ditemukan. Silakan pilih rak lain atau tambahkan rak melalui menu Rak Buku.',
             'bahasa.required' => 'Bahasa wajib diisi.',
             'jumlah_halaman.required' => 'Jumlah halaman wajib diisi.',
             'jumlah_eksemplar.required' => 'Jumlah eksemplar wajib diisi.',
@@ -392,7 +396,7 @@ class BookController extends Controller
 
     public function printBarcode($id, Request $request)
     {
-        $copy = BookCopy::with('book')->findOrFail($id);
+        $copy = BookCopy::with(['book.genre', 'book.rack'])->findOrFail($id);
         $size = $request->input('size', '70x35');
         $format = $request->input('format', 'html');
         $copies = collect([$copy]);
@@ -426,13 +430,13 @@ class BookController extends Controller
         $format = $request->input('format', 'html');
 
         if ($scope === 'all') {
-            $copies = BookCopy::with('book')->get();
+            $copies = BookCopy::with(['book.genre', 'book.rack'])->get();
         } else {
             $copyIds = $request->input('copy_ids', []);
             if (empty($copyIds)) {
                 return back()->with('error', 'Silakan pilih minimal 1 eksemplar untuk dicetak.');
             }
-            $copies = BookCopy::with('book')->whereIn('id', $copyIds)->get();
+            $copies = BookCopy::with(['book.genre', 'book.rack'])->whereIn('id', $copyIds)->get();
         }
 
         if ($format === 'pdf') {

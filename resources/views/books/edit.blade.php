@@ -20,6 +20,21 @@
                 <form action="{{ route('books.update', $book->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
+
+                    @if($genres->isEmpty() || $racks->isEmpty())
+                        <div class="alert alert-warning rounded-3" role="alert">
+                            <div class="fw-bold mb-1"><i class="fa-solid fa-triangle-exclamation me-2"></i>Buku belum bisa disimpan: data genre/rak masih kosong</div>
+                            <p class="mb-2 small">Genre dan rak wajib dipilih untuk setiap buku. Tambahkan dulu data yang masih kosong lewat tombol di bawah, lalu kembali ke formulir ini untuk melanjutkan.</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                @if($genres->isEmpty())
+                                    <a href="{{ route('genres.index') }}" class="btn btn-sm btn-warning fw-bold"><i class="fa-solid fa-tags me-1"></i>Tambah Genre Buku</a>
+                                @endif
+                                @if($racks->isEmpty())
+                                    <a href="{{ route('racks.index') }}" class="btn btn-sm btn-warning fw-bold"><i class="fa-solid fa-border-all me-1"></i>Tambah Rak Buku</a>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                     
                     <div class="row g-3">
                         <div class="col-12 col-md-6">
@@ -80,7 +95,10 @@
 
                         <div class="col-12 col-md-6">
                             <label for="genre_id" class="form-label">Genre Buku</label>
-                            <select class="form-select @error('genre_id') is-invalid @enderror" id="genre_id" name="genre_id" required>
+                            <select class="form-select @error('genre_id') is-invalid @enderror" id="genre_id" name="genre_id" required @disabled($genres->isEmpty())>
+                                @if($genres->isEmpty())
+                                    <option value="" disabled selected>Belum ada genre — tambahkan dulu</option>
+                                @endif
                                 @foreach($genres as $genre)
                                     <option value="{{ $genre->id }}" {{ old('genre_id', $book->genre_id) == $genre->id ? 'selected' : '' }}>{{ $genre->nama_genre }}</option>
                                 @endforeach
@@ -88,11 +106,17 @@
                             @error('genre_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                            @if($genres->isEmpty())
+                                <small class="text-warning-emphasis d-block mt-1">Belum ada genre. <a href="{{ route('genres.index') }}">Tambahkan genre</a> terlebih dahulu, lalu kembali ke sini.</small>
+                            @endif
                         </div>
 
                         <div class="col-12 col-md-6">
                             <label for="rack_id" class="form-label">Rak Buku</label>
-                            <select class="form-select @error('rack_id') is-invalid @enderror" id="rack_id" name="rack_id" required>
+                            <select class="form-select @error('rack_id') is-invalid @enderror" id="rack_id" name="rack_id" required @disabled($racks->isEmpty())>
+                                @if($racks->isEmpty())
+                                    <option value="" disabled selected>Belum ada rak — tambahkan dulu</option>
+                                @endif
                                 @foreach($racks as $rack)
                                     <option value="{{ $rack->id }}" {{ old('rack_id', $book->rack_id) == $rack->id ? 'selected' : '' }}>{{ $rack->nama_rak }} ({{ $rack->kode_rak }}) - {{ $rack->lokasi }}</option>
                                 @endforeach
@@ -100,6 +124,9 @@
                             @error('rack_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                            @if($racks->isEmpty())
+                                <small class="text-warning-emphasis d-block mt-1">Belum ada rak. <a href="{{ route('racks.index') }}">Tambahkan rak</a> terlebih dahulu, lalu kembali ke sini.</small>
+                            @endif
                         </div>
 
                         <div class="col-12 col-md-6">
@@ -131,7 +158,7 @@
 
                     <div class="d-flex justify-content-end gap-2 mt-4">
                         <a href="{{ route('books.index') }}" class="btn btn-light">Batal</a>
-                        <button type="submit" class="btn btn-primary rounded-3 px-4">Update Katalog</button>
+                        <button type="submit" class="btn btn-primary rounded-3 px-4" @disabled($genres->isEmpty() || $racks->isEmpty())>{{ ($genres->isEmpty() || $racks->isEmpty()) ? 'Lengkapi Genre/Rak Dulu' : 'Update Katalog' }}</button>
                     </div>
                 </form>
             </div>
